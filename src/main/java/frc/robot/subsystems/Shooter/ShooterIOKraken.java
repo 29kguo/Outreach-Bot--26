@@ -1,25 +1,25 @@
 package frc.robot.subsystems.Shooter;
 
-import com.revrobotics.spark.SparkLowLevel.MotorType;
-import com.revrobotics.spark.SparkMax;
+import com.ctre.phoenix6.hardware.TalonFX;
 
 public class ShooterIOKraken implements ShooterIO {
-  private SparkMax m_motor;
+  private TalonFX m_feedermotor;
 
   public ShooterIOKraken(int Port) {
-    m_motor = new SparkMax(Port, MotorType.kBrushed);
+    m_feedermotor = new TalonFX(Port);
   }
 
   @Override
   public void updateInputs(ShooterInputs inputs) {
-    inputs.voltage = m_motor.getBusVoltage();
-    inputs.current = m_motor.getOutputCurrent();
-    inputs.output = m_motor.getAppliedOutput();
+    inputs.voltage = m_feedermotor.getSupplyVoltage().getValueAsDouble();
+    ;
+    inputs.current = m_feedermotor.getMotorOutputStatus().getValueAsDouble();
+    inputs.output = m_feedermotor.getMotorVoltage().getValueAsDouble();
   }
 
   @Override
   public void setVoltage(double volt) {
-    m_motor.setVoltage(volt);
+    m_feedermotor.setVoltage(volt);
   }
 
   @Override
@@ -27,5 +27,4 @@ public class ShooterIOKraken implements ShooterIO {
 
   @Override
   public void setPIDFF(double kP, double kI, double kD, double kS) {}
-
 }

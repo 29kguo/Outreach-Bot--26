@@ -6,7 +6,7 @@ import frc.robot.util.SubsystemProfiles;
 import java.util.HashMap;
 import org.littletonrobotics.junction.Logger;
 
-public class Drive extends SubsystemBase {
+public class Drive<m_driveInputs> extends SubsystemBase {
   private DifferentialDrive m_drivetrain;
 
   private SubsystemProfiles<DriveState> m_profiles;

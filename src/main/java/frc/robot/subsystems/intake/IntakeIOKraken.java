@@ -1,20 +1,19 @@
 package frc.robot.subsystems.Intake;
 
-import com.revrobotics.spark.SparkLowLevel.MotorType;
-import com.revrobotics.spark.SparkMax;
+import com.ctre.phoenix6.hardware.TalonFX;
 
 public class IntakeIOKraken implements IntakeIO {
-  private SparkMax m_motor;
+  private TalonFX m_motor;
 
   public IntakeIOKraken(int Port) {
-    m_motor = new SparkMax(Port, MotorType.kBrushed);
+    m_motor = new TalonFX(Port);
   }
 
   @Override
   public void updateInputs(IntakeInputs inputs) {
-    inputs.voltage = m_motor.getBusVoltage();
-    inputs.current = m_motor.getOutputCurrent();
-    inputs.output = m_motor.getAppliedOutput();
+    inputs.voltage = m_motor.getSupplyVoltage().getValueAsDouble();
+    inputs.current = m_motor.getMotorOutputStatus().getValueAsDouble();
+    inputs.output = m_motor.getMotorVoltage().getValueAsDouble();
   }
 
   @Override

@@ -12,19 +12,18 @@ import frc.robot.subsystems.Drive.Drive;
 import frc.robot.subsystems.Drive.DriveIOCIM;
 import frc.robot.subsystems.Intake.Intake;
 import frc.robot.subsystems.Intake.Intake.IntakeState;
-import frc.robot.subsystems.Shooter.Shoot;
-import frc.robot.subsystems.Shooter.KickerIOSim;
-import frc.robot.subsystems.Shooter.KickerIOSparkMax;
+import frc.robot.subsystems.Intake.IntakeIOKraken;
 import frc.robot.subsystems.Intake.IntakeIOSim;
-import frc.robot.subsystems.Intake.IntakeIOSparkMax;
-
+import frc.robot.subsystems.Shooter.Shooter;
+import frc.robot.subsystems.Shooter.ShooterIOKraken;
+import frc.robot.subsystems.Shooter.ShooterIOSim;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 public class RobotContainer {
 
   private Intake m_intake;
 
-  private Kicker m_kicker;
+  private Shooter m_shooter;
   // Controller
   private DriverControls m_controller;
 
@@ -43,18 +42,18 @@ public class RobotContainer {
   public void configureSubsystems() {
 
     if (RobotBase.isReal()) {
-      m_intake = new Intake(new IntakeIOSparkMax(Ports.kIntake));
-      m_kicker = new Kicker(new KickerIOSparkMax(Ports.kShooter));
+      m_intake = new Intake(new IntakeIOKraken(Ports.kIntake));
+      m_shooter = new Shooter(new ShooterIOKraken(Ports.kShooter));
       m_drive = new Drive(new DriveIOCIM());
     } else {
       m_intake = new Intake(new IntakeIOSim());
-      m_kicker = new Kicker(new KickerIOSim());
+      m_shooter = new Shooter(new ShooterIOSim());
       m_drive = new Drive(new DriveIOCIM());
     }
   }
 
   public void configureCommands() {
-    RobotState.startInstance(m_intake, m_kicker);
+    RobotState.startInstance(m_intake, m_shooter);
   }
 
   public void configureControllers() {

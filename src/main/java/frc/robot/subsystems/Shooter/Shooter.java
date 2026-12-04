@@ -2,7 +2,6 @@ package frc.robot.subsystems.Shooter;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.ShooterConstants;
-import frc.robot.subsystems.Shooter.Shooter;
 import frc.robot.Robot;
 import java.util.HashMap;
 import java.util.Map;

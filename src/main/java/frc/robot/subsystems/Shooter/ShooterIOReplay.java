@@ -12,5 +12,4 @@ public class ShooterIOReplay implements ShooterIO {
 
   @Override
   public void setPIDFF(double kP, double kI, double kD, double kS) {}
-  
 }

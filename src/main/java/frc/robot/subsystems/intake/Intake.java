@@ -9,9 +9,8 @@ import org.littletonrobotics.junction.Logger;
 
 public class Intake extends SubsystemBase {
   private IntakeIO m_io;
-  public final IntakeInputsAutoLogged m_inputs = new IntakeInputsAutoLogged();
-
   private frc.robot.util.SubsystemProfiles<IntakeState> m_profiles;
+  public final IntakeInputsAutoLogged m_inputs = new IntakeInputsAutoLogged();
 
   public static enum IntakeState {
     kIdle,
