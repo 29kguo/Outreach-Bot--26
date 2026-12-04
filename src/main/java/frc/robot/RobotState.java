@@ -1,9 +1,9 @@
 package frc.robot;
 
-import frc.robot.subsystems.Intake.Intake;
-import frc.robot.subsystems.Intake.Intake.IntakeState;
 import frc.robot.subsystems.Shooter.Shooter;
 import frc.robot.subsystems.Shooter.Shooter.ShooterState;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.Intake.IntakeState;
 import frc.robot.util.SubsystemProfiles;
 import java.util.HashMap;
 import org.littletonrobotics.junction.Logger;
@@ -19,7 +19,7 @@ public class RobotState {
 
   private SubsystemProfiles<RobotAction> m_profiles;
   private static RobotState m_instance;
-  private Intake m_Intake;
+  private frc.robot.subsystems.intake.Intake m_Intake;
   private Shooter m_Shooter;
 
   public RobotState(Intake m_Intake, Shooter m_Shooter) {
@@ -48,13 +48,10 @@ public class RobotState {
       case kTeleopDefault:
         m_Intake.updateState(IntakeState.kIdle);
         m_Shooter.updateState(ShooterState.kIdle);
-        break;
       case kIntaking:
         m_Intake.updateState(IntakeState.kIntaking);
-        m_Shooter.updateState(ShooterState.kShooting);
         break;
       case kShooting:
-        m_Intake.updateState(IntakeState.kIntaking);
         m_Shooter.updateState(ShooterState.kShooting);
         break;
       default:

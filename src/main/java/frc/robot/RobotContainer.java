@@ -4,19 +4,19 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.Ports;
-import frc.robot.RobotState.RobotAction;
 import frc.robot.commands.DriveCommands;
 import frc.robot.oi.DriverControls;
 import frc.robot.oi.DriverControlsPS5;
 import frc.robot.subsystems.Drive.Drive;
 import frc.robot.subsystems.Drive.DriveIOCIM;
-import frc.robot.subsystems.Intake.Intake;
-import frc.robot.subsystems.Intake.Intake.IntakeState;
-import frc.robot.subsystems.Intake.IntakeIOKraken;
-import frc.robot.subsystems.Intake.IntakeIOSim;
 import frc.robot.subsystems.Shooter.Shooter;
+import frc.robot.subsystems.Shooter.Shooter.ShooterState;
 import frc.robot.subsystems.Shooter.ShooterIOKraken;
 import frc.robot.subsystems.Shooter.ShooterIOSim;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.Intake.IntakeState;
+import frc.robot.subsystems.intake.IntakeIOKraken;
+import frc.robot.subsystems.intake.IntakeIOSim;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 public class RobotContainer {
@@ -76,27 +76,16 @@ public class RobotContainer {
                   }
                 }));
     m_controller
-        .rev()
-        .onTrue(
-            Commands.runOnce(
-                () -> {
-                  org.littletonrobotics.junction.Logger.recordOutput("shoot/fires", true);
-                  if (m_intake.getCurrentState() != Intake.IntakeState.kIntaking) {
-                    m_intake.updateState(IntakeState.kIntaking);
-                  } else {
-                    m_intake.updateState(IntakeState.kIdle);
-                  }
-                }));
-    m_controller
         .shoot()
         .onTrue(
             Commands.runOnce(
                 () -> {
                   org.littletonrobotics.junction.Logger.recordOutput("shooter/fires", true);
-                  if (RobotState.getInstance().getCurrAction() != RobotAction.kShooting) {
-                    RobotState.getInstance().updateRobotAction(RobotAction.kShooting);
+                  if (m_shooter.getCurrentState() != Shooter.ShooterState.kShooting) {
+                    m_shooter.updateState(ShooterState.kShooting);
+                    ;
                   } else {
-                    RobotState.getInstance().updateRobotAction(RobotAction.kTeleopDefault);
+                    m_shooter.updateState(ShooterState.kIdle);
                   }
                 }));
   }
