@@ -15,6 +15,7 @@ public class RobotState {
     kTeleopDefault,
     kIntaking,
     kShooting,
+    kSlow,
   }
 
   private SubsystemProfiles<RobotAction> m_profiles;
