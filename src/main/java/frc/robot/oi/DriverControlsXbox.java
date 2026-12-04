@@ -26,11 +26,6 @@ public class DriverControlsXbox implements DriverControls {
   }
 
   @Override
-  public Trigger rev() {
-    return m_controller.rightTrigger();
-  }
-
-  @Override
   public Trigger shoot() {
     return m_controller.rightBumper();
   }

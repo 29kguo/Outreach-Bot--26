@@ -8,8 +8,6 @@ public interface DriverControls {
   public double getRotation();
 
   public Trigger intake();
-
-  public Trigger rev();
-
+  
   public Trigger shoot();
 }
