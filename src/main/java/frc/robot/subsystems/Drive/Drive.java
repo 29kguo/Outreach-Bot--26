@@ -253,7 +253,8 @@
 //   }
 
 //   /**
-//    * Stops the drive and turns the modules to an X arrangement to resist movement. The modules will
+//    * Stops the drive and turns the modules to an X arrangement to resist movement. The modules
+// will
 //    * return to their normal orientations when the profile changes away from kStop and a new
 //    * ChassisSpeeds is requested.
 //    */

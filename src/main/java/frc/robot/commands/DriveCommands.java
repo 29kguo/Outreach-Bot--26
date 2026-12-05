@@ -26,296 +26,302 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.RobotState;
-import frc.robot.subsystems.Drive.Drive;
-import frc.robot.subsystems.Drive.Drive.DriveProfiles;
+import frc.robot.subsystems.Drive.drive;
 
-// public class DriveCommands {
-//   public static final double DEADBAND = 0.1;
-//   private static final double ANGLE_KP = 5.0;
-//   private static final double ANGLE_KD = 0.4;
-//   private static final double ANGLE_MAX_VELOCITY = 8.0;
-//   private static final double ANGLE_MAX_ACCELERATION = 20.0;
-//   private static final double FF_START_DELAY = 2.0; // Secs
-//   private static final double FF_RAMP_RATE = 0.1; // Volts/Sec
-//   private static final double WHEEL_RADIUS_MAX_VELOCITY = 0.25; // Rad/Sec
-//   private static final double WHEEL_RADIUS_RAMP_RATE = 0.05; // Rad/Sec^2
+public class DriveCommands {
+  public static final double DEADBAND = 0.1;
+  private static final double ANGLE_KP = 5.0;
+  private static final double ANGLE_KD = 0.4;
+  private static final double ANGLE_MAX_VELOCITY = 8.0;
+  private static final double ANGLE_MAX_ACCELERATION = 20.0;
+  private static final double FF_START_DELAY = 2.0; // Secs
+  private static final double FF_RAMP_RATE = 0.1; // Volts/Sec
+  private static final double WHEEL_RADIUS_MAX_VELOCITY = 0.25; // Rad/Sec
+  private static final double WHEEL_RADIUS_RAMP_RATE = 0.05; // Rad/Sec^2
 
-//   private DriveCommands() {}
+  private DriveCommands() {}
 
-//   public static Translation2d getLinearVelocityFromJoysticks(double x, double y) {
-//     // Apply deadband
-//     double linearMagnitude = MathUtil.applyDeadband(Math.hypot(x, y), DEADBAND);
-//     Rotation2d linearDirection = new Rotation2d(Math.atan2(y, x));
+  public static Translation2d getLinearVelocityFromJoysticks(double x, double y) {
+    // Apply deadband
+    double linearMagnitude = MathUtil.applyDeadband(Math.hypot(x, y), DEADBAND);
+    Rotation2d linearDirection = new Rotation2d(Math.atan2(y, x));
 
-//     // Apply power curve
-//     linearMagnitude =
-//         Math.copySign(
-//             Math.pow(linearMagnitude, DriveConstants.kDriveControlsExponent.get()),
-//             linearMagnitude);
+    // Apply power curve
+    linearMagnitude =
+        Math.copySign(
+            Math.pow(linearMagnitude, DriveConstants.kDriveControlsExponent.get()),
+            linearMagnitude);
 
-//     // Return new linear velocity
-//     return new Pose2d(new Translation2d(), linearDirection)
-//         .transformBy(new Transform2d(linearMagnitude, 0.0, new Rotation2d()))
-//         .getTranslation();
-//   }
+    // Return new linear velocity
+    return new Pose2d(new Translation2d(), linearDirection)
+        .transformBy(new Transform2d(linearMagnitude, 0.0, new Rotation2d()))
+        .getTranslation();
+  }
 
-//   /**
-//    * Field or robot relative drive command using two joysticks (controlling linear and angular
-//    * velocities).
-//    */
-//   public static Command joystickDrive(
-//       Drive drive,
-//       DoubleSupplier xSupplier,
-//       DoubleSupplier ySupplier,
-//       DoubleSupplier omegaSupplier,
-//       Boolean robotRelative) {
-//     return Commands.run(
-//         () -> {
-//           // Get linear velocity
-//           Translation2d linearVelocity =
-//               getLinearVelocityFromJoysticks(xSupplier.getAsDouble(), ySupplier.getAsDouble());
+  /**
+   * Field or robot relative drive command using two joysticks (controlling linear and angular
+   * velocities).
+   */
+  public static Command joystickDrive(
+      Drive drive,
+      DoubleSupplier xSupplier,
+      DoubleSupplier ySupplier,
+      DoubleSupplier omegaSupplier,
+      Boolean robotRelative) {
+    return Commands.run(
+        () -> {
+          // Get linear velocity
+          Translation2d linearVelocity =
+              getLinearVelocityFromJoysticks(xSupplier.getAsDouble(), ySupplier.getAsDouble());
 
-//           // Apply rotation deadband
-//           double omega = MathUtil.applyDeadband(omegaSupplier.getAsDouble(), DEADBAND);
+          // Apply rotation deadband
+          double omega = MathUtil.applyDeadband(omegaSupplier.getAsDouble(), DEADBAND);
 
-//           // Apply rotation power curve
-//           omega =
-//               Math.copySign(Math.pow(omega, DriveConstants.kDriveControlsExponent.get()), omega);
+          // Apply rotation power curve
+          omega =
+              Math.copySign(Math.pow(DriveConstants.kDriveControlsExponent.get()), omega);
 
-//           double x = linearVelocity.getX() * DriveConstants.kMaxLinearSpeed;
-//           double y = linearVelocity.getY() * DriveConstants.kMaxLinearSpeed;
 
-//           double velo = Math.hypot(x, y);
+          double x = linearVelocity.getX() * DriveConstants.kMaxLinearSpeed;
+          double y = linearVelocity.getY() * DriveConstants.kMaxLinearSpeed;
 
-//           double omegaIn = omega * DriveConstants.kTeleopRotationSpeed.get();
+          double velo = Math.hypot(x, y);
 
-//           double maxLinear = DriveConstants.kMaxLinearSpeed;
-//           double maxOmega = DriveConstants.kMaxAngularSpeed;
+          double omegaIn = omega * DriveConstants.kTeleopRotationSpeed.get();
 
-//           var percentAway = Math.abs(maxLinear / velo);
+          double maxLinear = DriveConstants.kMaxShootingSpeed.getAsDouble();
+          double maxOmega = DriveConstants.kMaxOmega.getAsDouble();
 
-//           boolean shooting = RobotState.getInstance().getSlow();
 
-//           if (percentAway < 1 && shooting) {
-//             x *= percentAway;
-//             y *= percentAway;
-//           }
+          if (RobotState.getInstance().getPassing()) {
+            maxLinear *= 2.0;
+            maxOmega *= 2.0;
+          }
 
-//           percentAway = Math.abs(maxOmega / omegaIn);
+          var percentAway = Math.abs(maxLinear / velo);
 
-//           if (percentAway < 1 && shooting) {
-//             omegaIn *= percentAway;
-//           }
+          boolean shooting = RobotState.getInstance().getSlow();
 
-//           ChassisSpeeds speeds = new ChassisSpeeds(x, y, omegaIn);
-//           drive.setDesiredChassisSpeeds(
-//               robotRelative
-//                   ? speeds
-//                   : ChassisSpeeds.fromFieldRelativeSpeeds(
-//                       speeds,
-//                       DriverStation.getAlliance().isPresent()
-//                               && DriverStation.getAlliance().get() == Alliance.Red
-//                           ? drive.getRotation().plus(new Rotation2d(Math.PI))
-//                           : drive.getRotation()));
-//         },
-//         drive);
-//   }
+          if (percentAway < 1 && shooting) {
+            x *= percentAway;
+            y *= percentAway;
+          }
 
-//   /**
-//    * Field relative drive command using joystick for linear control and PID for angular control.
-//    * Possible use cases include snapping to an angle, aiming at a vision target, or controlling
-//    * absolute rotation with a joystick.
-//    */
-//   public static Command joystickDriveAtAngle(
-//       Drive drive,
-//       DoubleSupplier xSupplier,
-//       DoubleSupplier ySupplier,
-//       Supplier<Rotation2d> rotationSupplier) {
+          percentAway = Math.abs(maxOmega / omegaIn);
 
-//     // Create PID controller
-//     ProfiledPIDController angleController =
-//         new ProfiledPIDController(
-//             ANGLE_KP,
-//             0.0,
-//             ANGLE_KD,
-//             new TrapezoidProfile.Constraints(ANGLE_MAX_VELOCITY, ANGLE_MAX_ACCELERATION));
-//     angleController.enableContinuousInput(-Math.PI, Math.PI);
+          if (percentAway < 1 && shooting) {
+            omegaIn *= percentAway;
+          }
 
-//     // Construct command
-//     return Commands.run(
-//             () -> {
-//               // Get linear velocity
-//               Translation2d linearVelocity =
-//                   getLinearVelocityFromJoysticks(xSupplier.getAsDouble(), ySupplier.getAsDouble());
+          ChassisSpeeds speeds = new ChassisSpeeds(x, y, omegaIn);
+          drive.setDesiredChassisSpeeds(
+              robotRelative
+                  ? speeds
+                  : ChassisSpeeds.fromFieldRelativeSpeeds(
+                      speeds,
+                      DriverStation.getAlliance().isPresent()
+                              && DriverStation.getAlliance().get() == Alliance.Red
+                          ? drive.getRotation().plus(new Rotation2d(Math.PI))
+                          : drive.getRotation()));
+        },
+        drive);
+  }
 
-//               // Calculate angular speed
-//               Rotation2d rotation = drive.getRotation();
-//               double omega =
-//                   angleController.calculate(
-//                       rotation.getRadians(), rotationSupplier.get().getRadians());
+  /**
+   * Field relative drive command using joystick for linear control and PID for angular control.
+   * Possible use cases include snapping to an angle, aiming at a vision target, or controlling
+   * absolute rotation with a joystick.
+   */
+  public static Command joystickDriveAtAngle(
+      Drive drive,
+      DoubleSupplier xSupplier,
+      DoubleSupplier ySupplier,
+      Supplier<Rotation2d> rotationSupplier) {
 
-//               // Convert to field relative speeds & send command
-//               ChassisSpeeds speeds =
-//                   new ChassisSpeeds(
-//                       linearVelocity.getX() * DriveConstants.kMaxLinearSpeed,
-//                       linearVelocity.getY() * DriveConstants.kMaxLinearSpeed,
-//                       omega);
-//               boolean isFlipped =
-//                   DriverStation.getAlliance().isPresent()
-//                       && DriverStation.getAlliance().get() == Alliance.Red;
-//               drive.setDesiredChassisSpeeds(
-//                   ChassisSpeeds.fromFieldRelativeSpeeds(
-//                       speeds, isFlipped ? rotation.plus(new Rotation2d(Math.PI)) : rotation));
-//             },
-//             drive)
+    // Create PID controller
+    ProfiledPIDController angleController =
+        new ProfiledPIDController(
+            ANGLE_KP,
+            0.0,
+            ANGLE_KD,
+            new TrapezoidProfile.Constraints(ANGLE_MAX_VELOCITY, ANGLE_MAX_ACCELERATION));
+    angleController.enableContinuousInput(-Math.PI, Math.PI);
 
-//         // Reset PID controller when command starts
-//         .beforeStarting(() -> angleController.reset(drive.getRotation().getRadians()));
-//   }
+    // Construct command
+    return Commands.run(
+            () -> {
+              // Get linear velocity
+              Translation2d linearVelocity =
+                  getLinearVelocityFromJoysticks(xSupplier.getAsDouble(), ySupplier.getAsDouble());
 
-//   /**
-//    * Measures the velocity feedforward constants for the drive motors.
-//    *
-//    * <p>This command should only be used in voltage control mode.
-//    */
-//   public static Command feedforwardCharacterization(Drive drive) {
-//     List<Double> velocitySamples = new LinkedList<>();
-//     List<Double> voltageSamples = new LinkedList<>();
-//     Timer timer = new Timer();
+              // Calculate angular speed
+              Rotation2d rotation = drive.getRotation();
+              double omega =
+                  angleController.calculate(
+                      rotation.getRadians(), rotationSupplier.get().getRadians());
 
-//     return Commands.sequence(
-//         // Reset data
-//         Commands.runOnce(
-//             () -> {
-//               velocitySamples.clear();
-//               voltageSamples.clear();
-//               drive.updateProfile(DriveProfiles.kDefault);
-//             }),
+              // Convert to field relative speeds & send command
+              ChassisSpeeds speeds =
+                  new ChassisSpeeds(
+                      linearVelocity.getX() * DriveConstants.kMaxLinearSpeed,
+                      linearVelocity.getY() * DriveConstants.kMaxLinearSpeed,
+                      omega);
+              boolean isFlipped =
+                  DriverStation.getAlliance().isPresent()
+                      && DriverStation.getAlliance().get() == Alliance.Red;
+              drive.setDesiredChassisSpeeds(
+                  ChassisSpeeds.fromFieldRelativeSpeeds(
+                      speeds, isFlipped ? rotation.plus(new Rotation2d(Math.PI)) : rotation));
+            },
+            drive)
 
-//         // Allow modules to orient
-//         Commands.run(() -> drive.runCharacterization(0.0), drive).withTimeout(FF_START_DELAY),
+        // Reset PID controller when command starts
+        .beforeStarting(() -> angleController.reset(drive.getRotation().getRadians()));
+  }
 
-//         // Start timer
-//         Commands.runOnce(timer::restart),
+  /**
+   * Measures the velocity feedforward constants for the drive motors.
+   *
+   * <p>This command should only be used in voltage control mode.
+   */
+  public static Command feedforwardCharacterization(Drive drive) {
+    List<Double> velocitySamples = new LinkedList<>();
+    List<Double> voltageSamples = new LinkedList<>();
+    Timer timer = new Timer();
 
-//         // Accelerate and gather data
-//         Commands.run(
-//                 () -> {
-//                   double voltage = timer.get() * FF_RAMP_RATE;
-//                   drive.runCharacterization(voltage);
-//                   velocitySamples.add(drive.getFFCharacterizationVelocity());
-//                   voltageSamples.add(voltage);
-//                 },
-//                 drive)
+    return Commands.sequence(
+        // Reset data
+        Commands.runOnce(
+            () -> {
+              velocitySamples.clear();
+              voltageSamples.clear();
+              drive.updateProfile(DriveProfiles.kDefault);
+            }),
 
-//             // When cancelled, calculate and print results
-//             .finallyDo(
-//                 () -> {
-//                   int n = velocitySamples.size();
-//                   double sumX = 0.0;
-//                   double sumY = 0.0;
-//                   double sumXY = 0.0;
-//                   double sumX2 = 0.0;
-//                   for (int i = 0; i < n; i++) {
-//                     sumX += velocitySamples.get(i);
-//                     sumY += voltageSamples.get(i);
-//                     sumXY += velocitySamples.get(i) * voltageSamples.get(i);
-//                     sumX2 += velocitySamples.get(i) * velocitySamples.get(i);
-//                   }
-//                   double kS = (sumY * sumX2 - sumX * sumXY) / (n * sumX2 - sumX * sumX);
-//                   double kV = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+        // Allow modules to orient
+        Commands.run(() -> drive.runCharacterization(0.0), drive).withTimeout(FF_START_DELAY),
 
-//                   NumberFormat formatter = new DecimalFormat("#0.00000");
-//                   System.out.println("********** Drive FF Characterization Results **********");
-//                   System.out.println("\tkS: " + formatter.format(kS));
-//                   System.out.println("\tkV: " + formatter.format(kV));
+        // Start timer
+        Commands.runOnce(timer::restart),
 
-//                   Logger.recordOutput("DriveCharacterization/kS", formatter.format(kS));
-//                   Logger.recordOutput("DriveCharacterization/kV", formatter.format(kV));
-//                 }));
-//   }
+        // Accelerate and gather data
+        Commands.run(
+                () -> {
+                  double voltage = timer.get() * FF_RAMP_RATE;
+                  drive.runCharacterization(voltage);
+                  velocitySamples.add(drive.getFFCharacterizationVelocity());
+                  voltageSamples.add(voltage);
+                },
+                drive)
 
-//   /** Measures the robot's wheel radius by spinning in a circle. */
-//   public static Command wheelRadiusCharacterization(Drive drive) {
-//     SlewRateLimiter limiter = new SlewRateLimiter(WHEEL_RADIUS_RAMP_RATE);
-//     WheelRadiusCharacterizationState state = new WheelRadiusCharacterizationState();
+            // When cancelled, calculate and print results
+            .finallyDo(
+                () -> {
+                  int n = velocitySamples.size();
+                  double sumX = 0.0;
+                  double sumY = 0.0;
+                  double sumXY = 0.0;
+                  double sumX2 = 0.0;
+                  for (int i = 0; i < n; i++) {
+                    sumX += velocitySamples.get(i);
+                    sumY += voltageSamples.get(i);
+                    sumXY += velocitySamples.get(i) * voltageSamples.get(i);
+                    sumX2 += velocitySamples.get(i) * velocitySamples.get(i);
+                  }
+                  double kS = (sumY * sumX2 - sumX * sumXY) / (n * sumX2 - sumX * sumX);
+                  double kV = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
 
-//     return Commands.parallel(
-//         // Drive control sequence
-//         Commands.sequence(
-//             // Reset acceleration limiter
-//             Commands.runOnce(
-//                 () -> {
-//                   limiter.reset(0.0);
-//                   drive.updateProfile(DriveProfiles.kDefault);
-//                 }),
+                  NumberFormat formatter = new DecimalFormat("#0.00000");
+                  System.out.println("********** Drive FF Characterization Results **********");
+                  System.out.println("\tkS: " + formatter.format(kS));
+                  System.out.println("\tkV: " + formatter.format(kV));
 
-//             // Turn in place, accelerating up to full speed
-//             Commands.run(
-//                 () -> {
-//                   double speed = limiter.calculate(WHEEL_RADIUS_MAX_VELOCITY);
-//                   drive.setDesiredChassisSpeeds(new ChassisSpeeds(0.0, 0.0, speed));
-//                 },
-//                 drive)),
+                  Logger.recordOutput("DriveCharacterization/kS", formatter.format(kS));
+                  Logger.recordOutput("DriveCharacterization/kV", formatter.format(kV));
+                }));
+  }
 
-//         // Measurement sequence
-//         Commands.sequence(
-//             // Wait for modules to fully orient before starting measurement
-//             Commands.waitSeconds(1.0),
+  /** Measures the robot's wheel radius by spinning in a circle. */
+  public static Command wheelRadiusCharacterization(Drive drive) {
+    SlewRateLimiter limiter = new SlewRateLimiter(WHEEL_RADIUS_RAMP_RATE);
+    WheelRadiusCharacterizationState state = new WheelRadiusCharacterizationState();
 
-//             // Record starting measurement
-//             Commands.runOnce(
-//                 () -> {
-//                   state.positions = drive.getWheelRadiusCharacterizationPositions();
-//                   state.lastAngle = drive.getGyroRotation();
-//                   state.gyroDelta = 0.0;
-//                 }),
+    return Commands.parallel(
+        // Drive control sequence
+        Commands.sequence(
+            // Reset acceleration limiter
+            Commands.runOnce(
+                () -> {
+                  limiter.reset(0.0);
+                  drive.updateProfile(DriveProfiles.kDefault);
+                }),
 
-//             // Update gyro delta
-//             Commands.run(
-//                     () -> {
-//                       var rotation = drive.getGyroRotation();
-//                       state.gyroDelta += Math.abs(rotation.minus(state.lastAngle).getRadians());
-//                       state.lastAngle = rotation;
-//                     })
+            // Turn in place, accelerating up to full speed
+            Commands.run(
+                () -> {
+                  double speed = limiter.calculate(WHEEL_RADIUS_MAX_VELOCITY);
+                  drive.setDesiredChassisSpeeds(new ChassisSpeeds(0.0, 0.0, speed));
+                },
+                drive)),
 
-//                 // When cancelled, calculate and print results
-//                 .finallyDo(
-//                     () -> {
-//                       double[] positions = drive.getWheelRadiusCharacterizationPositions();
-//                       double wheelDelta = 0.0;
-//                       for (int i = 0; i < 4; i++) {
-//                         wheelDelta += Math.abs(positions[i] - state.positions[i]) / 4.0;
-//                       }
-//                       double wheelRadius =
-//                           (state.gyroDelta * DriveConstants.kDriveBaseRadius) / wheelDelta;
+        // Measurement sequence
+        Commands.sequence(
+            // Wait for modules to fully orient before starting measurement
+            Commands.waitSeconds(1.0),
 
-//                       NumberFormat formatter = new DecimalFormat("#0.000000000000000000000000000");
-//                       System.out.println(
-//                           "********** Wheel Radius Characterization Results **********");
-//                       System.out.println(
-//                           "\tWheel Delta: " + formatter.format(wheelDelta) + " radians");
-//                       System.out.println(
-//                           "\tGyro Delta: " + formatter.format(state.gyroDelta) + " radians");
-//                       System.out.println(
-//                           "\tWheel Radius: "
-//                               + formatter.format(wheelRadius)
-//                               + " meters, "
-//                               + formatter.format(Units.metersToInches(wheelRadius))
-//                               + " inches");
+            // Record starting measurement
+            Commands.runOnce(
+                () -> {
+                  state.positions = drive.getWheelRadiusCharacterizationPositions();
+                  state.lastAngle = drive.getGyroRotation();
+                  state.gyroDelta = 0.0;
+                }),
 
-//                       Logger.recordOutput("DriveCharacterization/WheelDelta", wheelDelta);
-//                       Logger.recordOutput("DriveCharacterization/GyroDelta", state.gyroDelta);
-//                       Logger.recordOutput("DriveCharacterization/WheelRadiusMeters", wheelRadius);
-//                       Logger.recordOutput(
-//                           "DriveCharacterization/WheelRadiusInches",
-//                           Units.metersToInches(wheelRadius));
-//                     })));
-//   }
+            // Update gyro delta
+            Commands.run(
+                    () -> {
+                      var rotation = drive.getGyroRotation();
+                      state.gyroDelta += Math.abs(rotation.minus(state.lastAngle).getRadians());
+                      state.lastAngle = rotation;
+                    })
 
-//   private static class WheelRadiusCharacterizationState {
-//     double[] positions = new double[4];
-//     Rotation2d lastAngle = new Rotation2d();
-//     double gyroDelta = 0.0;
-//   }
-// }
+                // When cancelled, calculate and print results
+                .finallyDo(
+                    () -> {
+                      double[] positions = drive.getWheelRadiusCharacterizationPositions();
+                      double wheelDelta = 0.0;
+                      for (int i = 0; i < 4; i++) {
+                        wheelDelta += Math.abs(positions[i] - state.positions[i]) / 4.0;
+                      }
+                      double wheelRadius =
+                          (state.gyroDelta * DriveConstants.kDriveBaseRadius) / wheelDelta;
+
+                      NumberFormat formatter = new DecimalFormat("#0.000000000000000000000000000");
+                      System.out.println(
+                          "********** Wheel Radius Characterization Results **********");
+                      System.out.println(
+                          "\tWheel Delta: " + formatter.format(wheelDelta) + " radians");
+                      System.out.println(
+                          "\tGyro Delta: " + formatter.format(state.gyroDelta) + " radians");
+                      System.out.println(
+                          "\tWheel Radius: "
+                              + formatter.format(wheelRadius)
+                              + " meters, "
+                              + formatter.format(Units.metersToInches(wheelRadius))
+                              + " inches");
+
+                      Logger.recordOutput("DriveCharacterization/WheelDelta", wheelDelta);
+                      Logger.recordOutput("DriveCharacterization/GyroDelta", state.gyroDelta);
+                      Logger.recordOutput("DriveCharacterization/WheelRadiusMeters", wheelRadius);
+                      Logger.recordOutput(
+                          "DriveCharacterization/WheelRadiusInches",
+                          Units.metersToInches(wheelRadius));
+                    })));
+  }
+
+  private static class WheelRadiusCharacterizationState {
+    double[] positions = new double[4];
+    Rotation2d lastAngle = new Rotation2d();
+    double gyroDelta = 0.0;
+  }
+}
