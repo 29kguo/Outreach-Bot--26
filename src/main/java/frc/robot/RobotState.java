@@ -2,8 +2,8 @@ package frc.robot;
 
 import frc.robot.subsystems.Shooter.Shooter;
 import frc.robot.subsystems.Shooter.Shooter.ShooterState;
-import frc.robot.subsystems.intake.Intake;
-import frc.robot.subsystems.intake.Intake.IntakeState;
+import frc.robot.subsystems.Intake.Intake;
+import frc.robot.subsystems.Intake.Intake.IntakeState;
 import frc.robot.util.SubsystemProfiles;
 import java.util.HashMap;
 import org.littletonrobotics.junction.Logger;
@@ -20,7 +20,7 @@ public class RobotState {
 
   private SubsystemProfiles<RobotAction> m_profiles;
   private static RobotState m_instance;
-  private frc.robot.subsystems.intake.Intake m_Intake;
+  private frc.robot.subsystems.Intake.Intake m_Intake;
   private Shooter m_Shooter;
 
   public RobotState(Intake m_Intake, Shooter m_Shooter) {
