@@ -1,6 +1,4 @@
-package frc.robot.subsystems.Drive;
-
-import org.littletonrobotics.junction.Logger;
+package frc.robot.subsystems.drive;
 
 import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -9,21 +7,25 @@ import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.RobotBase;
+import frc.robot.Constants;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.util.AlertManager;
+import org.littletonrobotics.junction.Logger;
 
 public class Module {
   private final ModuleIO m_io;
   private final ModuleIOInputsAutoLogged m_inputs = new ModuleIOInputsAutoLogged();
   private final int m_index;
-  
+
   private final SimpleMotorFeedforward m_driveFeedforward;
+  private boolean m_turnRelativeReset = false; // whether we reset the turn motor already
+  private SwerveModulePosition[] m_odometryPositions = new SwerveModulePosition[] {};
 
   private Alert m_driveDisconnectedAlert;
   private Alert m_turnDisconnectedAlert;
   private Alert m_canCoderDisconnectedAlert;
 
-   public Module(ModuleIO io, int index) {
+  public Module(ModuleIO io, int index) {
     this.m_io = io;
     this.m_index = index;
 
@@ -59,6 +61,40 @@ public class Module {
   public void updateInputs() {
     m_io.updateInputs(m_inputs);
     Logger.processInputs("Drive/Module" + Integer.toString(m_index), m_inputs);
+  }
+
+  public void periodic() {
+    if (!m_turnRelativeReset && m_inputs.turnEncoderIsConnected) {
+      m_io.resetTurnMotor(m_inputs.turnAbsolutePosition.getMeasure());
+      m_turnRelativeReset = true;
+    }
+
+    // Calculate positions for odometry
+    int sampleCount = m_inputs.odometryTimestamps.length; // All signals are sampled together
+    m_odometryPositions = new SwerveModulePosition[sampleCount];
+    for (int i = 0; i < sampleCount; i++) {
+      double positionMeters = m_inputs.odometryDrivePositionsRad[i] * DriveConstants.kWheelRadius;
+      Rotation2d angle = m_inputs.odometryTurnPositions[i];
+      m_odometryPositions[i] = new SwerveModulePosition(positionMeters, angle);
+    }
+
+    if (Constants.kUseAlerts && !m_inputs.driveMotorIsConnected) {
+      m_driveDisconnectedAlert.set(true);
+    } else {
+      m_driveDisconnectedAlert.set(false);
+    }
+
+    if (Constants.kUseAlerts && !m_inputs.turnMotorIsConnected) {
+      m_turnDisconnectedAlert.set(true);
+    } else {
+      m_turnDisconnectedAlert.set(false);
+    }
+
+    if (Constants.kUseAlerts && !m_inputs.turnEncoderIsConnected) {
+      m_canCoderDisconnectedAlert.set(true);
+    } else {
+      m_canCoderDisconnectedAlert.set(false);
+    }
   }
 
   /** Runs the module with the specified setpoint state. */
@@ -125,6 +161,16 @@ public class Module {
     return new SwerveModuleState(getVelocityMetersPerSec(), getAngle());
   }
 
+  /** Returns the module positions received this cycle. */
+  public SwerveModulePosition[] getOdometryPositions() {
+    return m_odometryPositions;
+  }
+
+  /** Returns the timestamps of the samples received this cycle. */
+  public double[] getOdometryTimestamps() {
+    return m_inputs.odometryTimestamps;
+  }
+
   /** Returns the drive velocity in radians/sec. */
   public double getDriveVelocity() {
     return m_inputs.driveVelocityRadPerSec;
@@ -154,4 +200,3 @@ public class Module {
     return m_inputs.driveCurrentAmps;
   }
 }
-

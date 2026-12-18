@@ -1,13 +1,12 @@
-package frc.robot.subsystems.Drive;
-
-import org.littletonrobotics.junction.AutoLog;
+package frc.robot.subsystems.drive;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.units.measure.Angle;
+import org.littletonrobotics.junction.AutoLog;
 
 public interface ModuleIO {
-@AutoLog
-public static class ModuleIOInputs {
+  @AutoLog
+  public static class ModuleIOInputs {
     public double drivePositionRad = 0.0;
     public double driveVelocityRadPerSec = 0.0;
     public double driveAccelerationRadPerSecSq = 0.0;
@@ -23,8 +22,13 @@ public static class ModuleIOInputs {
     public double turnCurrentAmps = 0.0;
     public boolean turnMotorIsConnected = false;
     public boolean turnEncoderIsConnected = false;
-}
- /** Updates the set of loggable inputs. */
+
+    public double[] odometryTimestamps = new double[] {};
+    public double[] odometryDrivePositionsRad = new double[] {};
+    public Rotation2d[] odometryTurnPositions = new Rotation2d[] {};
+  }
+
+  /** Updates the set of loggable inputs. */
   public void updateInputs(ModuleIOInputs inputs);
 
   /** Set the desired velocity for the drive motor with a feedforward model. */
