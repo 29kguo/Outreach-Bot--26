@@ -1,4 +1,4 @@
-package frc.robot.subsystems.drive;
+package frc.robot.subsystems.Drive;
 
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
@@ -37,19 +37,17 @@ import frc.lib.littletonUtils.PoseEstimator.TimestampedVisionUpdate;
 import frc.robot.Constants;
 import frc.robot.Constants.CurrentLimitConstants;
 import frc.robot.Constants.DriveConstants;
-import frc.robot.Constants.FieldConstants.LinesInX;
 import frc.robot.RobotState;
 import frc.robot.RobotState.RobotAction;
-import frc.robot.StrategyManager;
-import frc.robot.StrategyManager.Approach;
-import frc.robot.StrategyManager.Target;
-import frc.robot.commands.auto.VectorField;
+// import frc.robot.StrategyManager.Approach;
+// import frc.robot.StrategyManager.Target;
+// import frc.robot.commands.auto.VectorField;
 import frc.robot.util.AlertManager;
-import frc.robot.util.BumpGlueController;
+// import frc.robot.util.BumpGlueController;
 import frc.robot.util.MeshedDrivingController;
-import frc.robot.util.MeshedDrivingController.GlueLine;
+// import frc.robot.util.MeshedDrivingController.GlueLine;
 import frc.robot.util.SubsystemProfiles;
-import frc.robot.util.WallSweepController;
+// import frc.robot.util.WallSweepController;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -123,10 +121,10 @@ public class Drive extends SubsystemBase {
   // on setPose() while disabled (placing the robot); an enabled reset only moves
   // the estimate, and
   // the simulated cameras (TagVisionIOSim) pull it back, like on a real field.
-  private Pose2d m_simTruePose = new Pose2d();
+//   private Pose2d m_simTruePose = new Pose2d();
 
-  private final PoseEstimator m_poseEstimator =
-      new PoseEstimator(VecBuilder.fill(0.003, 0.003, 0.0002));
+//   private final PoseEstimator m_poseEstimator =
+//       new PoseEstimator(VecBuilder.fill(0.003, 0.003, 0.0002));
 
   private MeshedDrivingController m_meshedController =
       new MeshedDrivingController(
@@ -135,13 +133,7 @@ public class Drive extends SubsystemBase {
           DriveConstants.kDebounceAmount.get(),
           DriveConstants.kMeshDrivePriority.get());
 
-  private WallSweepController m_sweepController = new WallSweepController();
-  private BumpGlueController m_bumpGlueController = new BumpGlueController();
-
   private ChassisSpeeds m_userChassisSpeeds;
-
-  private Map<Approach, HashMap<Target, VectorField>> m_laneCodeFields = new HashMap<>();
-  private VectorField m_currLaneCode = null;
 
   public Drive(
       GyroIO gyroIO,
@@ -200,68 +192,6 @@ public class Drive extends SubsystemBase {
     m_headingController.setTolerance(Units.degreesToRadians(1));
 
     AlertManager.registerAlert(m_gyroDisconnectedAlert);
-
-    VectorField trenchGoing = null;
-    VectorField trenchComing = null;
-    VectorField bumpGoing = null;
-    VectorField bumpComing = null;
-    try {
-      trenchGoing = new VectorField();
-      trenchGoing.readVectorField(
-          Filesystem.getDeployDirectory().getAbsolutePath(), "laneCodeTrenchGoing");
-      // trenchGoing.log("VectorFields/TrenchGoing");
-      System.out.println("Successfully loaded trench going vector field");
-    } catch (Exception e) {
-      System.err.println("Failed to load trench going vector field: " + e.getMessage());
-      trenchGoing = null;
-    }
-
-    try {
-      trenchComing = new VectorField();
-      trenchComing.readVectorField(
-          Filesystem.getDeployDirectory().getAbsolutePath(), "laneCodeTrenchComing");
-      // trenchComing.log("VectorFields/TrenchComing");
-      System.out.println("Successfully loaded laneCodeTrenchComing vector field");
-    } catch (Exception e) {
-      System.err.println("Failed to load laneCodeTrenchComing vector field: " + e.getMessage());
-      trenchComing = null;
-    }
-
-    try {
-      bumpGoing = new VectorField();
-      bumpGoing.readVectorField(
-          Filesystem.getDeployDirectory().getAbsolutePath(), "laneCodeBumpGoing");
-      // bumpGoing.log("VectorFields/BumpGoing");
-      System.out.println("Successfully loaded laneCodeBumpGoing vector field");
-    } catch (Exception e) {
-      System.err.println("Failed to load laneCodeBumpGoing vector field: " + e.getMessage());
-      bumpGoing = null;
-    }
-
-    try {
-      bumpComing = new VectorField();
-      bumpComing.readVectorField(
-          Filesystem.getDeployDirectory().getAbsolutePath(), "laneCodeBumpComing");
-      // bumpComing.log("VectorFields/BumpComing");
-      System.out.println("Successfully loaded laneCodeBumpComing vector field");
-    } catch (Exception e) {
-      System.err.println("Failed to load laneCodeBumpComing vector field: " + e.getMessage());
-      bumpComing = null;
-    }
-
-    HashMap<Target, VectorField> comingMap = new HashMap<>();
-    comingMap.put(Target.kTrench, trenchComing);
-    comingMap.put(Target.kBump, bumpComing);
-
-    HashMap<Target, VectorField> goingMap = new HashMap<>();
-    goingMap.put(Target.kTrench, trenchGoing);
-    goingMap.put(Target.kBump, bumpGoing);
-
-    m_laneCodeFields.put(Approach.kComing, comingMap);
-    m_laneCodeFields.put(Approach.kGoing, goingMap);
-
-    Logger.recordOutput("Hello", "My name is Kent"); // DO NOT TOUCH OR CODE WILL BREAK
-  }
 
   @Override
   public void periodic() {
