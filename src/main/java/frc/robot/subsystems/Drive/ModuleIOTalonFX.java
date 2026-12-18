@@ -126,7 +126,7 @@ public class ModuleIOTalonFX implements ModuleIO {
         new CurrentLimitsConfigs()
             .withSupplyCurrentLimitEnable(true)
             .withSupplyCurrentLimit(
-                CurrentLimitConstants.kDriveDefaultSupplyCurrentLimit.getAsDouble())
+                CurrentLimitConstants.kDriveDefaultSupplyCurrentLimit)
             .withStatorCurrentLimitEnable(true)
             .withStatorCurrentLimit(CurrentLimitConstants.kDriveDefaultStatorCurrentLimit);
 
@@ -138,9 +138,9 @@ public class ModuleIOTalonFX implements ModuleIO {
     var driveTorque =
         new TorqueCurrentConfigs()
             .withPeakForwardTorqueCurrent(
-                CurrentLimitConstants.kDriveDefaultSupplyCurrentLimit.getAsDouble())
+                CurrentLimitConstants.kDriveDefaultSupplyCurrentLimit)
             .withPeakReverseTorqueCurrent(
-                -CurrentLimitConstants.kDriveDefaultSupplyCurrentLimit.getAsDouble());
+                -CurrentLimitConstants.kDriveDefaultSupplyCurrentLimit);
 
     var driveClosedLoopRamp = new ClosedLoopRampsConfigs().withTorqueClosedLoopRampPeriod(0.02);
 
@@ -167,7 +167,7 @@ public class ModuleIOTalonFX implements ModuleIO {
         new CurrentLimitsConfigs()
             .withSupplyCurrentLimitEnable(true)
             .withSupplyCurrentLimit(
-                CurrentLimitConstants.kTurnDefaultSupplyCurrentLimit.getAsDouble())
+                CurrentLimitConstants.kTurnDefaultSupplyCurrentLimit)
             .withStatorCurrentLimitEnable(true)
             .withStatorCurrentLimit(CurrentLimitConstants.kTurnDefaultStatorCurrentLimit);
 
@@ -179,9 +179,9 @@ public class ModuleIOTalonFX implements ModuleIO {
     var turnTorque =
         new TorqueCurrentConfigs()
             .withPeakForwardTorqueCurrent(
-                CurrentLimitConstants.kTurnDefaultSupplyCurrentLimit.getAsDouble())
+                CurrentLimitConstants.kTurnDefaultSupplyCurrentLimit)
             .withPeakReverseTorqueCurrent(
-                -CurrentLimitConstants.kTurnDefaultSupplyCurrentLimit.getAsDouble());
+                CurrentLimitConstants.kTurnDefaultSupplyCurrentLimit);
 
     var turnClosedLoopGeneral = new ClosedLoopGeneralConfigs().withContinuousWrap(true);
 

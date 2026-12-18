@@ -69,17 +69,17 @@ public class Drive extends SubsystemBase {
 
   public enum DriveProfiles {
     kDefault,
-    kPathplanner,
-    kAutoAlign,
-    kDriveToPoint,
-    kCharacterization,
-    kMeshedUserControls,
+    // kPathplanner,
+    // kAutoAlign,
+    // kDriveToPoint,
+    // kCharacterization,
+    // kMeshedUserControls,
     kStop,
-    kVectorFields,
-    kGlue,
-    kSafe,
-    kSweep,
-    kBumpGlue,
+    // kVectorFields,
+    // kGlue,
+    // kSafe,
+    // kSweep,
+    // kBumpGlue,
   }
 
   private SubsystemProfiles<DriveProfiles> m_profiles;
@@ -958,4 +958,5 @@ public class Drive extends SubsystemBase {
   public void setMeshedAxisUnlocked() {
     m_meshedController.setAxisUnlocked();
   }
+}
 }
