@@ -9,6 +9,8 @@ import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.Logger;
 
+import com.ctre.phoenix6.hardware.TalonFX;
+
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
@@ -17,6 +19,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.kinematics.Kinematics;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -25,8 +28,7 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.Constants.DriveConstants;
-import frc.robot.RobotState;
-import frc.robot.subsystems.Drive.drive;
+import frc.robot.subsystems.Drive.Drive;
 
 public class DriveCommands {
   public static final double DEADBAND = 0.1;
@@ -49,7 +51,7 @@ public class DriveCommands {
     // Apply power curve
     linearMagnitude =
         Math.copySign(
-            Math.pow(linearMagnitude, DriveConstants.kDriveControlsExponent.get()),
+            Math.pow(linearMagnitude, DriveConstants.kDriveControlsExponent),
             linearMagnitude);
 
     // Return new linear velocity
@@ -79,50 +81,22 @@ public class DriveCommands {
 
           // Apply rotation power curve
           omega =
-              Math.copySign(Math.pow(DriveConstants.kDriveControlsExponent.get()), omega);
+              Math.copySign(Math.pow(Math.abs(omega), DriveConstants.kDriveControlsExponent), omega);
 
 
           double x = linearVelocity.getX() * DriveConstants.kMaxLinearSpeed;
           double y = linearVelocity.getY() * DriveConstants.kMaxLinearSpeed;
 
-          double velo = Math.hypot(x, y);
+          //double velo = Math.hypot(x, y);
 
           double omegaIn = omega * DriveConstants.kTeleopRotationSpeed.get();
 
-          double maxLinear = DriveConstants.kMaxShootingSpeed.getAsDouble();
-          double maxOmega = DriveConstants.kMaxOmega.getAsDouble();
+          double maxLinear = DriveConstants.kMaxLinearSpeed;
+          double maxOmega = DriveConstants.kMaxAngularSpeed;
 
-
-          if (RobotState.getInstance().getPassing()) {
-            maxLinear *= 2.0;
-            maxOmega *= 2.0;
-          }
-
-          var percentAway = Math.abs(maxLinear / velo);
-
-          boolean shooting = RobotState.getInstance().getSlow();
-
-          if (percentAway < 1 && shooting) {
-            x *= percentAway;
-            y *= percentAway;
-          }
-
-          percentAway = Math.abs(maxOmega / omegaIn);
-
-          if (percentAway < 1 && shooting) {
-            omegaIn *= percentAway;
-          }
 
           ChassisSpeeds speeds = new ChassisSpeeds(x, y, omegaIn);
-          drive.setDesiredChassisSpeeds(
-              robotRelative
-                  ? speeds
-                  : ChassisSpeeds.fromFieldRelativeSpeeds(
-                      speeds,
-                      DriverStation.getAlliance().isPresent()
-                              && DriverStation.getAlliance().get() == Alliance.Red
-                          ? drive.getRotation().plus(new Rotation2d(Math.PI))
-                          : drive.getRotation()));
+           speeds = Kinematics.toChassisSpeeds(smt);
         },
         drive);
   }
@@ -160,6 +134,9 @@ public class DriveCommands {
                   angleController.calculate(
                       rotation.getRadians(), rotationSupplier.get().getRadians());
 
+
+
+
               // Convert to field relative speeds & send command
               ChassisSpeeds speeds =
                   new ChassisSpeeds(
@@ -189,21 +166,8 @@ public class DriveCommands {
     List<Double> voltageSamples = new LinkedList<>();
     Timer timer = new Timer();
 
-    return Commands.sequence(
-        // Reset data
-        Commands.runOnce(
-            () -> {
-              velocitySamples.clear();
-              voltageSamples.clear();
-              drive.updateProfile(DriveProfiles.kDefault);
-            }),
-
         // Allow modules to orient
         Commands.run(() -> drive.runCharacterization(0.0), drive).withTimeout(FF_START_DELAY),
-
-        // Start timer
-        Commands.runOnce(timer::restart),
-
         // Accelerate and gather data
         Commands.run(
                 () -> {
@@ -238,7 +202,7 @@ public class DriveCommands {
 
                   Logger.recordOutput("DriveCharacterization/kS", formatter.format(kS));
                   Logger.recordOutput("DriveCharacterization/kV", formatter.format(kV));
-                }));
+                });
   }
 
   /** Measures the robot's wheel radius by spinning in a circle. */
@@ -250,13 +214,6 @@ public class DriveCommands {
         // Drive control sequence
         Commands.sequence(
             // Reset acceleration limiter
-            Commands.runOnce(
-                () -> {
-                  limiter.reset(0.0);
-                  drive.updateProfile(DriveProfiles.kDefault);
-                }),
-
-            // Turn in place, accelerating up to full speed
             Commands.run(
                 () -> {
                   double speed = limiter.calculate(WHEEL_RADIUS_MAX_VELOCITY);
