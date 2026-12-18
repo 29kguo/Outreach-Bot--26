@@ -86,8 +86,7 @@ public final class Constants {
 
     // the exponent to raise the input to
     // ex 1.0 is linear, 2.0 is squared, etc
-    public static final LoggedTunableNumber kDriveControlsExponent =
-        new LoggedTunableNumber("Drive Control Mode", 2.0);
+    public static final double kDriveControlsExponent = 2.0;
 
     public static final Translation2d[] kModuleTranslations =
         new Translation2d[] {
