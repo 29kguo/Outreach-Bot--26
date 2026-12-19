@@ -12,7 +12,7 @@ public class ShooterIOKraken implements ShooterIO {
   @Override
   public void updateInputs(ShooterInputs inputs) {
     inputs.voltage = m_feedermotor.getSupplyVoltage().getValueAsDouble();
-    inputs.current = m_feedermotor.getMotorOutputStatus().getValueAsDouble();
+    inputs.current = m_feedermotor.getSupplyCurrent().getValueAsDouble();
     inputs.output = m_feedermotor.getMotorVoltage().getValueAsDouble();
   }
 
@@ -22,8 +22,19 @@ public class ShooterIOKraken implements ShooterIO {
   }
 
   @Override
-  public void setCurrentLimits(double supplyLimit) {}
+  public void setCurrentLimits(double supplyLimit) {
+    // m_feedermotor
+    //   .getConfigurator()
+    //   .apply(m_shooterConfig.Cuu)
+  }
 
   @Override
-  public void setPIDFF(double kP, double kI, double kD, double kS) {}
+  public void setPIDFF(double kP, double kI, double kD, double kS) {
+    //     var config = new SlotConfigs().withKP(p).withKI(i).withKD(d);
+    // config.SlotNumber = 0;
+
+    // m_voltageOutput.withFeedForward(ks);
+
+    // m_motor.getConfigurator().apply(config, 0.0);
+  }
 }

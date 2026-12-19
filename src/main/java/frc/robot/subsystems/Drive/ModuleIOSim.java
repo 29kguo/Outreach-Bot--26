@@ -5,118 +5,118 @@ import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import frc.robot.Constants.DriveConstants;
 
-public class ModuleIOSim implements ModuleIO{
-  private static final double LOOP_PERIOD_SECS = 0.02;
+/**
+ * Physics simulation of one swerve module. Drop-in replacement for ModuleIOTalonFX: Module and
+ * Drive cannot tell the difference.
+ *
+ * <p>It simulates a Kraken X60 on each axis and runs the same control math the real Talons run
+ * (feedforward + PID on the drive, PID on the turn), using the same gains from DriveConstants.
+ */
+public class ModuleIOSim implements ModuleIO {
+  private static final double kLoopPeriodSecs = 0.02;
+  private static final double kRotationToRad = 2.0 * Math.PI;
 
-  private DCMotor m_driveMotor = DCMotor.getKrakenX60(1);
-  private DCMotor m_turnMotor = DCMotor.getKrakenX60(1);
+  // Rough moment of inertias (kg*m^2) for the wheel assembly and the steering assembly.
+  private static final double kDriveInertia = 0.025;
+  private static final double kTurnInertia = 0.004;
 
-  private DCMotorSim m_driveSim =
+  private static final DCMotor kDriveMotor = DCMotor.getKrakenX60(1);
+  private static final DCMotor kTurnMotor = DCMotor.getKrakenX60(1);
+
+  private final DCMotorSim m_driveSim =
       new DCMotorSim(
           LinearSystemId.createDCMotorSystem(
-              m_driveMotor, DriveConstants.kDriveSimMOI, DriveConstants.kDriveSimGearRatio),
-          m_driveMotor);
-  private DCMotorSim m_turnSim =
+              kDriveMotor, kDriveInertia, DriveConstants.kDriveGearRatio),
+          kDriveMotor);
+  private final DCMotorSim m_turnSim =
       new DCMotorSim(
           LinearSystemId.createDCMotorSystem(
-              m_turnMotor, DriveConstants.kTurnSimMOI, DriveConstants.kTurnSimGearRatio),
-          m_turnMotor);
+              kTurnMotor, kTurnInertia, DriveConstants.kTurnGearRatio),
+          kTurnMotor);
 
-  private final Rotation2d m_turnAbsoluteInitPosition =
-      new Rotation2d(Math.random() * 2.0 * Math.PI);
+  // The real turn gains are volts per ROTATION; the sim works in radians, so divide by 2 pi.
+  private final PIDController m_drivePID =
+      new PIDController(DriveConstants.kDriveKP.getAsDouble(), 0.0, 0.0);
+  private final PIDController m_turnPID =
+      new PIDController(
+          DriveConstants.kTurnKP.getAsDouble() / kRotationToRad,
+          0.0,
+          DriveConstants.kTurnKD.getAsDouble() / kRotationToRad);
+
+  private boolean m_driveClosedLoop = false;
+  private boolean m_turnClosedLoop = false;
+  private double m_driveSetpointRadPerSec = 0.0;
   private double m_driveAppliedVolts = 0.0;
-  private double m_driveFeedforward = 0.0;
   private double m_turnAppliedVolts = 0.0;
 
-  private PIDController m_driveFeedback = new PIDController(0.0, 0.0, 0.0);
-  private PIDController m_turnFeedback = new PIDController(0.0, 0.0, 0.0);
-
-  {
-    m_turnFeedback.enableContinuousInput(-Math.PI, Math.PI);
+  public ModuleIOSim() {
+    // Same as ContinuousWrap on the real turn Talon: take the short way around.
+    m_turnPID.enableContinuousInput(-Math.PI, Math.PI);
   }
-
-  // whether to use voltage control or pid control
-  private boolean m_driveVelocityControl = false;
-  private boolean m_turnPositionControl = false;
 
   @Override
   public void updateInputs(ModuleIOInputs inputs) {
-    if (m_driveVelocityControl) {
+    // Work out what voltage the "Talons" would apply.
+    if (m_driveClosedLoop) {
+      double ffVolts =
+          DriveConstants.kDriveKS.getAsDouble() * Math.signum(m_driveSetpointRadPerSec)
+              + DriveConstants.kDriveKV.getAsDouble() * m_driveSetpointRadPerSec;
       m_driveAppliedVolts =
-          m_driveFeedback.calculate(m_driveSim.getAngularVelocityRadPerSec()) + m_driveFeedforward;
+          ffVolts
+              + m_drivePID.calculate(
+                  m_driveSim.getAngularVelocityRadPerSec(), m_driveSetpointRadPerSec);
+    } else {
+      m_drivePID.reset();
+    }
+    if (m_turnClosedLoop) {
+      m_turnAppliedVolts = m_turnPID.calculate(m_turnSim.getAngularPositionRad());
+    } else {
+      m_turnPID.reset();
     }
 
-    if (m_turnPositionControl) {
-      m_turnAppliedVolts = m_turnFeedback.calculate(m_turnSim.getAngularPositionRad());
-    }
+    // Step the physics.
+    m_driveSim.setInputVoltage(MathUtil.clamp(m_driveAppliedVolts, -12.0, 12.0));
+    m_turnSim.setInputVoltage(MathUtil.clamp(m_turnAppliedVolts, -12.0, 12.0));
+    m_driveSim.update(kLoopPeriodSecs);
+    m_turnSim.update(kLoopPeriodSecs);
 
-    m_driveSim.setInputVoltage(m_driveAppliedVolts);
-    m_turnSim.setInputVoltage(m_turnAppliedVolts);
-
-    m_driveSim.update(LOOP_PERIOD_SECS);
-    m_turnSim.update(LOOP_PERIOD_SECS);
-
+    // Report the results just like the real IO does.
     inputs.drivePositionRad = m_driveSim.getAngularPositionRad();
     inputs.driveVelocityRadPerSec = m_driveSim.getAngularVelocityRadPerSec();
     inputs.driveAppliedVolts = m_driveAppliedVolts;
     inputs.driveCurrentAmps = Math.abs(m_driveSim.getCurrentDrawAmps());
+    inputs.driveMotorIsConnected = true;
 
-    inputs.turnAbsolutePosition =
-        new Rotation2d(m_turnSim.getAngularPositionRad()).plus(m_turnAbsoluteInitPosition);
+    // The sim has no magnet offset, so the "absolute" encoder and the turn position are the same.
+    inputs.turnAbsolutePosition = new Rotation2d(m_turnSim.getAngularPositionRad());
     inputs.turnPosition = new Rotation2d(m_turnSim.getAngularPositionRad());
     inputs.turnVelocityRadPerSec = m_turnSim.getAngularVelocityRadPerSec();
     inputs.turnAppliedVolts = m_turnAppliedVolts;
     inputs.turnCurrentAmps = Math.abs(m_turnSim.getCurrentDrawAmps());
+    inputs.turnMotorIsConnected = true;
+    inputs.turnEncoderIsConnected = true;
   }
 
   @Override
-  public void setDriveVelocity(double velocityRadPerSec, double feedforward) {
-    m_driveFeedback.setSetpoint(velocityRadPerSec);
-    m_driveFeedforward = feedforward;
-    m_driveVelocityControl = true;
+  public void setDriveVelocity(double velocityRadPerSec) {
+    m_driveClosedLoop = true;
+    m_driveSetpointRadPerSec = velocityRadPerSec;
   }
 
   @Override
   public void setTurnPosition(Rotation2d position) {
-    m_turnFeedback.setSetpoint(position.getRadians());
-    m_turnPositionControl = true;
+    m_turnClosedLoop = true;
+    m_turnPID.setSetpoint(MathUtil.angleModulus(position.getRadians()));
   }
 
   @Override
-  public void setDriveBrakeMode(boolean enable) {}
-
-  @Override
-  public void setTurnBrakeMode(boolean enable) {}
-
-  @Override
-  public void setCurrentLimits(double supplyLimit) {}
-
-  @Override
-  public void setDriveRawOutput(double output) {
-    m_driveAppliedVolts = MathUtil.clamp(output, -12.0, 12.0);
-    m_driveVelocityControl = false;
+  public void stop() {
+    m_driveClosedLoop = false;
+    m_turnClosedLoop = false;
+    m_driveAppliedVolts = 0.0;
+    m_turnAppliedVolts = 0.0;
   }
-
-  @Override
-  public void setTurnRawOutput(double output) {
-    m_turnAppliedVolts = MathUtil.clamp(output, -12.0, 12.0);
-    m_turnPositionControl = false;
-  }
-
-  @Override
-  public void setDrivePID(double kP, double kI, double kD) {
-    m_driveFeedback.setPID(kP, kI, kD);
-  }
-
-  @Override
-  public void setTurnPID(double kP, double kI, double kD) {
-    m_turnFeedback.setPID(kP, kI, kD);
-  }
-
-  @Override
-  public void resetTurnMotor(Angle position) {}
 }

@@ -16,8 +16,18 @@ public class DriverControlsPS5 implements DriverControls {
   }
 
   @Override
+  public double getStrafe() {
+    return m_controller.getLeftX();
+  }
+
+  @Override
   public double getRotation() {
     return m_controller.getRightX();
+  }
+
+  @Override
+  public Trigger zeroHeading() {
+    return m_controller.options();
   }
 
   @Override
@@ -26,7 +36,7 @@ public class DriverControlsPS5 implements DriverControls {
   }
 
   @Override
-  public Trigger shoot() {
+  public Trigger shooter() {
     return m_controller.L1();
   }
 }

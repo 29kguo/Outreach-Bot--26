@@ -120,6 +120,11 @@ public final class Constants {
     public static final boolean kRealReversed = false;
     public static final boolean kSimReversed = false;
 
+    public static final double[] kEncoderOffsets = {0.0, 0.0, 0.0, 0.0};
+
+    public static final boolean kDriveInverted = false;
+    public static final boolean kTurnInverted = false;
+
     public static final LoggedTunableNumber kDriveToPointP =
         new LoggedTunableNumber("DriveToPoint P", 3.2);
     public static final LoggedTunableNumber kDriveToPointI =
@@ -140,6 +145,12 @@ public final class Constants {
         new LoggedTunableNumber("DriveToPoint Heading I", 0.0);
     public static final LoggedTunableNumber kDriveToPointHeadingD =
         new LoggedTunableNumber("DriveToPoint Heading D", 0.05);
+
+    public static final LoggedTunableNumber kDriveKS = new LoggedTunableNumber("DriveKS", 0.0);
+    public static final LoggedTunableNumber kDriveKV = new LoggedTunableNumber("DriveKV", 0.0);
+    public static final LoggedTunableNumber kDriveKP = new LoggedTunableNumber("DriveKP", 0.0);
+    public static final LoggedTunableNumber kTurnKP = new LoggedTunableNumber("TurnKP", 0.0);
+    public static final LoggedTunableNumber kTurnKD = new LoggedTunableNumber("TurnKD", 0.0);
 
     public static final LoggedTunableNumber kDriveToPointMaxVelocity =
         new LoggedTunableNumber("DriveToPoint Max Velocity", 3.0);
@@ -190,10 +201,10 @@ public final class Constants {
         new LoggedTunableNumber("Intake/intakingVoltage", 8.0);
     public static final LoggedTunableNumber kIdleVoltage =
         new LoggedTunableNumber("Intake/idleVoltage", 0.0);
-    public static final LoggedTunableNumber kIntakeP = new LoggedTunableNumber("Shooter P", 1.0);
-    public static final LoggedTunableNumber kIntakeI = new LoggedTunableNumber("Shooter I", 1.0);
-    public static final LoggedTunableNumber kIntakeD = new LoggedTunableNumber("Shooter D", 1.0);
-    public static final LoggedTunableNumber kIntakeKS = new LoggedTunableNumber("Shooter kS", 1.0);
+    public static final LoggedTunableNumber kIntakeP = new LoggedTunableNumber("Intake P", 1.0);
+    public static final LoggedTunableNumber kIntakeI = new LoggedTunableNumber("Intake I", 1.0);
+    public static final LoggedTunableNumber kIntakeD = new LoggedTunableNumber("Intake D", 1.0);
+    public static final LoggedTunableNumber kIntakeKS = new LoggedTunableNumber("Intake kS", 1.0);
     public static final double kGearRatio = 16.0 / 32.0;
 
     // sim
@@ -203,7 +214,7 @@ public final class Constants {
   }
 
   public static final class ShooterConstants {
-    public static final double kGearRatio = 10 / 82;
+    public static final double kGearRatio = 10.0 / 82.0;
     public static final LoggedTunableNumber kIdleVoltage =
         new LoggedTunableNumber("ShooterIdleVoltage", 0);
     public static final LoggedTunableNumber kShootingVoltage =
@@ -213,7 +224,7 @@ public final class Constants {
     public static final LoggedTunableNumber kShooterD = new LoggedTunableNumber("Shooter D", 1.0);
     public static final LoggedTunableNumber kShooterKS = new LoggedTunableNumber("Shooter kS", 1.0);
     // sim
-    public static final DCMotor kSimGearbox = DCMotor.getKrakenX60(01);
+    public static final DCMotor kSimGearbox = DCMotor.getKrakenX60(1);
     public static final double kSimMOI = .005;
     public static final double kSimGearing = 2;
   }

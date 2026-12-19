@@ -1,45 +1,25 @@
 package frc.robot.subsystems.Drive;
 
-import org.littletonrobotics.junction.Logger;
-
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Alert.AlertType;
-import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.Constants.DriveConstants;
-import frc.robot.util.AlertManager;
 
+/** One swerve module: owns a ModuleIO and turns setpoints into IO calls. */
 public class Module {
   private final ModuleIO m_io;
-  private final ModuleIOInputsAutoLogged m_inputs = new ModuleIOInputsAutoLogged();
+  private final ModuleIO.ModuleIOInputs m_inputs = new ModuleIO.ModuleIOInputs();
   private final int m_index;
-  
-  private final SimpleMotorFeedforward m_driveFeedforward;
 
-  private Alert m_driveDisconnectedAlert;
-  private Alert m_turnDisconnectedAlert;
-  private Alert m_canCoderDisconnectedAlert;
+  private final Alert m_driveDisconnectedAlert;
+  private final Alert m_turnDisconnectedAlert;
+  private final Alert m_canCoderDisconnectedAlert;
 
-   public Module(ModuleIO io, int index) {
-    this.m_io = io;
-    this.m_index = index;
-
-    // Switch constants based on mode (the physics simulator is treated as a
-    // separate robot with different tuning)
-    if (RobotBase.isReal()) {
-      m_driveFeedforward = new SimpleMotorFeedforward(0.18150, 0.11439);
-      m_io.setDrivePID(2.0, 0.0, 0.0);
-      m_io.setTurnPID(300.0, 0.0, 0.0);
-    } else {
-      m_driveFeedforward = new SimpleMotorFeedforward(0.0, 0.13);
-      m_io.setDrivePID(0.1, 0.0, 0.0);
-      m_io.setTurnPID(10.0, 0.0, 0.0);
-    }
-
-    setBrakeMode(true);
+  public Module(ModuleIO io, int index) {
+    m_io = io;
+    m_index = index;
 
     m_driveDisconnectedAlert =
         new Alert(String.format("Drive %d Disconnect", m_index), AlertType.kError);
@@ -47,62 +27,47 @@ public class Module {
         new Alert(String.format("Turn %d Disconnect", m_index), AlertType.kError);
     m_canCoderDisconnectedAlert =
         new Alert(String.format("Cancoder %d Disconnect", m_index), AlertType.kError);
-
-    AlertManager.registerAlert(
-        m_turnDisconnectedAlert, m_driveDisconnectedAlert, m_canCoderDisconnectedAlert);
   }
 
-  /**
-   * Update inputs without running the rest of the periodic logic. This is useful since these
-   * updates need to be properly thread-locked.
-   */
+  /** Read the hardware. Call once per loop before anything else. */
   public void updateInputs() {
     m_io.updateInputs(m_inputs);
-    Logger.processInputs("Drive/Module" + Integer.toString(m_index), m_inputs);
+    // With AdvantageKit: Logger.processInputs("Drive/Module" + m_index, m_inputs);
+  }
+
+  public void periodic() {
+    m_driveDisconnectedAlert.set(!m_inputs.driveMotorIsConnected);
+    m_turnDisconnectedAlert.set(!m_inputs.turnMotorIsConnected);
+    m_canCoderDisconnectedAlert.set(!m_inputs.turnEncoderIsConnected);
   }
 
   /** Runs the module with the specified setpoint state. */
   public void runSetpoint(SwerveModuleState state) {
-    state.optimize(getAngle());
+    Rotation2d angle = getAngle();
+
+    // Never turn more than 90 degrees: point backward and reverse the wheel instead.
+    state.optimize(angle);
+    // Slow the wheel while it is still pointing the wrong way (less scrubbing).
+    state.cosineScale(angle);
 
     double speedRadPerSec = state.speedMetersPerSecond / DriveConstants.kWheelRadius;
-
-    m_io.setDriveVelocity(speedRadPerSec, m_driveFeedforward.calculate(speedRadPerSec));
+    m_io.setDriveVelocity(speedRadPerSec);
     m_io.setTurnPosition(state.angle);
-
-    Logger.recordOutput(
-        "Module" + m_index + "/DriveFF", m_driveFeedforward.calculate(speedRadPerSec));
-  }
-
-  /** Runs the module with the specified output while controlling to zero degrees. */
-  public void runCharacterization(double output) {
-    // Closed loop turn control
-    m_io.setTurnPosition(new Rotation2d());
-
-    // Open loop drive control
-    m_io.setDriveRawOutput(output);
   }
 
   /** Disables all outputs to motors. */
   public void stop() {
-    m_io.setDriveRawOutput(0.0);
-    m_io.setTurnRawOutput(0.0);
-  }
-
-  /** Sets whether brake mode is enabled. */
-  public void setBrakeMode(boolean enabled) {
-    m_io.setDriveBrakeMode(enabled);
-    m_io.setTurnBrakeMode(enabled);
-  }
-
-  /** Sets whether brake mode is enabled, only for the drive motor. */
-  public void setDriveBrakeMode(boolean enabled) {
-    m_io.setDriveBrakeMode(enabled);
+    m_io.stop();
   }
 
   /** Returns the current turn angle of the module. */
   public Rotation2d getAngle() {
     return m_inputs.turnPosition;
+  }
+
+  /** Raw CANcoder angle in rotations (-0.5 to 0.5). Use this to calibrate offsets. */
+  public double getEncoderRotations() {
+    return m_inputs.turnAbsolutePosition.getRotations();
   }
 
   /** Returns the current drive position of the module in meters. */
@@ -125,33 +90,7 @@ public class Module {
     return new SwerveModuleState(getVelocityMetersPerSec(), getAngle());
   }
 
-  /** Returns the drive velocity in radians/sec. */
-  public double getDriveVelocity() {
-    return m_inputs.driveVelocityRadPerSec;
-  }
-
-  /** Returns the module position in radians. */
-  public double getWheelRadiusCharacterizationPosition() {
-    return m_inputs.drivePositionRad;
-  }
-
-  /**
-   * Sets the current limit for the drive motor
-   *
-   * @param supplyLimit The current limit in amps
-   */
-  public void setCurrentLimits(double supplyLimit) {
-    m_io.setCurrentLimits(supplyLimit);
-  }
-
-  /** Returns the drive motor's acceleration in radians/sec^2. */
-  public double getDriveAcceleration() {
-    return m_inputs.driveAccelerationRadPerSecSq;
-  }
-
-  /** Returns the drive motor's supply current in amps. */
-  public double getDriveCurrent() {
-    return m_inputs.driveCurrentAmps;
+  public int getIndex() {
+    return m_index;
   }
 }
-

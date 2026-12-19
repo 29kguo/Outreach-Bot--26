@@ -12,7 +12,7 @@ public class IntakeIOKraken implements IntakeIO {
   @Override
   public void updateInputs(IntakeInputs inputs) {
     inputs.voltage = m_motor.getSupplyVoltage().getValueAsDouble();
-    inputs.current = m_motor.getMotorOutputStatus().getValueAsDouble();
+    inputs.current = m_motor.getSupplyCurrent().getValueAsDouble();
     inputs.output = m_motor.getMotorVoltage().getValueAsDouble();
   }
 

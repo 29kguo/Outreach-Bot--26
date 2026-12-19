@@ -1,98 +1,124 @@
 package frc.robot;
 
-import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.Constants.Ports;
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import frc.robot.Constants.DriveConstants;
 import frc.robot.oi.DriverControls;
-import frc.robot.oi.DriverControlsPS5;
+import frc.robot.oi.DriverControlsXbox;
 import frc.robot.subsystems.Drive.Drive;
-import frc.robot.subsystems.Shooter.Shooter;
-import frc.robot.subsystems.Shooter.Shooter.ShooterState;
-import frc.robot.subsystems.Shooter.ShooterIOKraken;
-import frc.robot.subsystems.Shooter.ShooterIOSim;
+import frc.robot.subsystems.Drive.GyroIO;
+import frc.robot.subsystems.Drive.GyroIOPigeon2;
+import frc.robot.subsystems.Drive.ModuleIO;
+import frc.robot.subsystems.Drive.ModuleIOSim;
+import frc.robot.subsystems.Drive.ModuleIOTalonFX;
 import frc.robot.subsystems.Intake.Intake;
 import frc.robot.subsystems.Intake.Intake.IntakeState;
 import frc.robot.subsystems.Intake.IntakeIOKraken;
+import frc.robot.subsystems.Intake.IntakeIOReplay;
 import frc.robot.subsystems.Intake.IntakeIOSim;
-import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
+import frc.robot.subsystems.Shooter.Shooter;
+import frc.robot.subsystems.Shooter.Shooter.ShooterState;
+import frc.robot.subsystems.Shooter.ShooterIOKraken;
+import frc.robot.subsystems.Shooter.ShooterIOReplay;
+import frc.robot.subsystems.Shooter.ShooterIOSim;
 
 public class RobotContainer {
-
-  private Intake m_intake;
-
-  private Shooter m_shooter;
-  // Controller
-  private DriverControls m_controller;
-
-  private Drive m_drive;
-
-  // Dashboard inputs
-  private LoggedDashboardChooser<Command> m_autoChooser;
+  private final Drive m_drive;
+  private final Intake m_intake;
+  private final Shooter m_shooter;
+  private final DriverControls m_controller;
 
   public RobotContainer() {
-    configureSubsystems();
-    configureCommands();
-    configureControllers();
+    // Final fields have to be assigned in the constructor, so build into locals first.
+    Drive drive;
+    Intake intake;
+    Shooter shooter;
+
+    switch (Constants.kCurrentMode) {
+      case REAL:
+        drive =
+            new Drive(
+                new GyroIOPigeon2(),
+                new ModuleIOTalonFX(0), // front left
+                new ModuleIOTalonFX(1), // front right
+                new ModuleIOTalonFX(2), // back left
+                new ModuleIOTalonFX(3)); // back right
+        intake = new Intake(new IntakeIOKraken(Constants.Ports.kIntake));
+        shooter = new Shooter(new ShooterIOKraken(Constants.Ports.kShooter));
+        break;
+
+      case SIM:
+        drive =
+            new Drive(
+                new GyroIO() {}, // no physics gyro; heading stays at 0
+                new ModuleIOSim(),
+                new ModuleIOSim(),
+                new ModuleIOSim(),
+                new ModuleIOSim());
+        intake = new Intake(new IntakeIOSim());
+        shooter = new Shooter(new ShooterIOSim());
+        break;
+
+      default: // PROTO / REPLAY: empty IO so nothing touches hardware
+        drive =
+            new Drive(
+                new GyroIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {});
+        intake = new Intake(new IntakeIOReplay());
+        shooter = new Shooter(new ShooterIOReplay());
+        break;
+    }
+
+    m_drive = drive;
+    m_intake = intake;
+    m_shooter = shooter;
+    m_controller = new DriverControlsXbox(0);
+
+    RobotState.startInstance(m_intake, m_shooter);
+
     configureBindings();
   }
 
-  public void configureSubsystems() {
-
-    if (RobotBase.isReal()) {
-      m_intake = new Intake(new IntakeIOKraken(Ports.kIntake));
-      m_shooter = new Shooter(new ShooterIOKraken(Ports.kShooter));
-      m_drive = new Drive(new DriveIOCIM());
-    } else {
-      m_intake = new Intake(new IntakeIOSim());
-      m_shooter = new Shooter(new ShooterIOSim());
-      m_drive = new Drive(new DriveIOCIM());
-    }
-  }
-
-  public void configureCommands() {
-    RobotState.startInstance(m_intake, m_shooter);
-  }
-
-  public void configureControllers() {
-    m_controller = new DriverControlsPS5(0);
-  }
-
-  public void configureBindings() {
+  private void configureBindings() {
+    // Default command: runs whenever nothing else is using the drive.
     m_drive.setDefaultCommand(
-        DriveCommands.arcadeDrive(m_drive, m_controller::getMovement, m_controller::getRotation));
+        m_drive.run(
+            () -> {
+              // Joysticks report UP as negative, so flip. Field: +x away from driver, +y left.
+              double x = -shape(m_controller.getMovement());
+              double y = -shape(m_controller.getStrafe());
+              double omega = -shape(m_controller.getRotation());
+
+              m_drive.runFieldRelative(
+                  new ChassisSpeeds(
+                      x * DriveConstants.kMaxLinearSpeed,
+                      y * DriveConstants.kMaxLinearSpeed,
+                      omega * DriveConstants.kMaxAngularSpeed));
+            }));
+
+    // Press the zero button with the robot facing away from you to reset "forward".
+    m_controller.zeroHeading().onTrue(m_drive.runOnce(m_drive::zeroHeading));
+
+    // Intake and shooter run while their button is held (voltages live in Constants).
     m_controller
         .intake()
-        .onTrue(
-            Commands.runOnce(
-                () -> {
-                  org.littletonrobotics.junction.Logger.recordOutput("Intake/fires", true);
-                  if (m_intake.getCurrentState() != Intake.IntakeState.kIntaking) {
-                    m_intake.updateState(IntakeState.kIntaking);
-                  } else {
-                    m_intake.updateState(IntakeState.kIdle);
-                  }
-                }));
+        .onTrue(m_intake.runOnce(() -> m_intake.updateState(IntakeState.kIntaking)));
+    m_controller.intake().onFalse(m_intake.runOnce(() -> m_intake.updateState(IntakeState.kIdle)));
+
     m_controller
-        .shoot()
-        .onTrue(
-            Commands.runOnce(
-                () -> {
-                  org.littletonrobotics.junction.Logger.recordOutput("shooter/fires", true);
-                  if (m_shooter.getCurrentState() != Shooter.ShooterState.kShooting) {
-                    m_shooter.updateState(ShooterState.kShooting);
-                    ;
-                  } else {
-                    m_shooter.updateState(ShooterState.kIdle);
-                  }
-                }));
+        .shooter()
+        .onTrue(m_shooter.runOnce(() -> m_shooter.updateState(ShooterState.kShooting)));
+    m_controller
+        .shooter()
+        .onFalse(m_shooter.runOnce(() -> m_shooter.updateState(ShooterState.kIdle)));
   }
 
-  public Command getAutonomousCommand() {
-    return m_autoChooser.get();
-  }
-
-  public String getSelectedAuto() {
-    return m_autoChooser.getSendableChooser().getSelected();
+  /** Deadband, then square (keeping the sign). */
+  private static double shape(double input) {
+    double value = MathUtil.applyDeadband(input, 0.1);
+    return Math.copySign(value * value, value);
   }
 }
