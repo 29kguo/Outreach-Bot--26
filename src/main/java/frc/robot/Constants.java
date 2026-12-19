@@ -29,6 +29,9 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import com.ctre.phoenix6.StatusSignal;
+
 import lombok.RequiredArgsConstructor;
 
 public final class Constants {
@@ -355,6 +358,7 @@ public final class Constants {
     public static final String kMainCanivoreName = "Main";
     public static final String kIntakeCanivoreName = "Intake";
     public static final String kShooterCanivoreName = "Shooter";
+    public static final List<StatusSignal<?>> kDriveCanivore = null;
   }
 
   public static final class FieldConstants {
