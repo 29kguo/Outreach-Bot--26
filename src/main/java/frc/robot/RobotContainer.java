@@ -44,7 +44,12 @@ public class RobotContainer {
                 new ModuleIOTalonFX(2), // back left
                 new ModuleIOTalonFX(3)); // back right
         intake = new Intake(new IntakeIOKraken(Constants.Ports.kIntake));
-        shooter = new Shooter(new ShooterIOKraken(Constants.Ports.kShooter));
+        shooter =
+            new Shooter(
+                new ShooterIOKraken(
+                    Constants.Ports.kShooter1,
+                    Constants.Ports.kShooter2,
+                    Constants.ShooterConstants.kFollowerAlignment));
         break;
 
       case SIM:

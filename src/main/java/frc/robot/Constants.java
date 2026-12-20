@@ -5,6 +5,7 @@ import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.Pounds;
 
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -227,6 +228,8 @@ public final class Constants {
     public static final DCMotor kSimGearbox = DCMotor.getKrakenX60(1);
     public static final double kSimMOI = .005;
     public static final double kSimGearing = 2;
+
+    public static final MotorAlignmentValue kFollowerAlignment = MotorAlignmentValue.Aligned;
   }
 
   public static final class AprilTagVisionConstants {
@@ -350,7 +353,8 @@ public final class Constants {
     public static final String kDriveCanivoreName = "Drivetrain";
 
     public static final int kIntake = 12;
-    public static final int kShooter = 13;
+    public static final int kShooter1 = 13;
+    public static final int kShooter2 = 14;
 
     public static final String kMainCanivoreName = "Main";
     public static final String kIntakeCanivoreName = "Intake";

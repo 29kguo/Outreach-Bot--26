@@ -20,6 +20,7 @@ public class Shooter extends SubsystemBase {
 
   public Shooter(ShooterIO shooterIO) {
     m_io = shooterIO;
+
     Map<ShooterState, Runnable> periodicHash = new HashMap<>();
     periodicHash.put(ShooterState.kIdle, this::idlePeriodic);
     periodicHash.put(ShooterState.kShooting, this::spinningPeriodic);
