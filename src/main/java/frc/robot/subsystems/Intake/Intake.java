@@ -36,6 +36,7 @@ public class Intake extends SubsystemBase {
   public void periodic() {
     m_io.updateInputs(m_inputs);
     m_profiles.getPeriodicFunctionTimed().run();
+    // if (IntakeConstants.kIntakingVoltage.hasChanged(hashCode())){}
 
     Logger.processInputs("Intake", m_inputs);
     Logger.recordOutput("Intake/state", m_profiles.getCurrentProfile());

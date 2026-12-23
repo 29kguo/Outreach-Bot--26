@@ -203,7 +203,7 @@ public final class Constants {
 
   public static final class IntakeConstants {
     public static final LoggedTunableNumber kIntakingVoltage =
-        new LoggedTunableNumber("Intake/intakingVoltage", 8.0);
+        new LoggedTunableNumber("Intake/intakingVoltage", -8.0);
     public static final LoggedTunableNumber kIdleVoltage =
         new LoggedTunableNumber("Intake/idleVoltage", 0.0);
     public static final LoggedTunableNumber kIntakeP = new LoggedTunableNumber("Intake P", 1.0);
@@ -223,7 +223,7 @@ public final class Constants {
     public static final LoggedTunableNumber kIdleVoltage =
         new LoggedTunableNumber("ShooterIdleVoltage", 0);
     public static final LoggedTunableNumber kShootingVoltage =
-        new LoggedTunableNumber("ShootingVoltage", -8);
+        new LoggedTunableNumber("ShootingVoltage", -5);
     public static final LoggedTunableNumber kShooterP = new LoggedTunableNumber("Shooter P", 1.0);
     public static final LoggedTunableNumber kShooterI = new LoggedTunableNumber("Shooter I", 1.0);
     public static final LoggedTunableNumber kShooterD = new LoggedTunableNumber("Shooter D", 1.0);
