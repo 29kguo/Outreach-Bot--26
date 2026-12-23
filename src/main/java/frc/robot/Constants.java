@@ -122,7 +122,7 @@ public final class Constants {
     public static final boolean kRealReversed = false;
     public static final boolean kSimReversed = false;
 
-    public static final double[] kEncoderOffsets = {0.0, 0.0, 0.0, 0.0};
+    public static final double[] kEncoderOffsets = {-1.98039, -2.041728, 2.698272, -3.660078};
 
     public static final boolean kDriveInverted = false;
     public static final boolean kTurnInverted = false;
