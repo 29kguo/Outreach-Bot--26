@@ -223,7 +223,7 @@ public final class Constants {
     public static final LoggedTunableNumber kIdleVoltage =
         new LoggedTunableNumber("ShooterIdleVoltage", 0);
     public static final LoggedTunableNumber kShootingVoltage =
-        new LoggedTunableNumber("ShootingVoltage", -5);
+        new LoggedTunableNumber("ShootingVoltage", -3);
     public static final LoggedTunableNumber kShooterP = new LoggedTunableNumber("Shooter P", 1.0);
     public static final LoggedTunableNumber kShooterI = new LoggedTunableNumber("Shooter I", 1.0);
     public static final LoggedTunableNumber kShooterD = new LoggedTunableNumber("Shooter D", 1.0);
