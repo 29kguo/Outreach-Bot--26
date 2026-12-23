@@ -5,7 +5,7 @@ public class ShooterIOReplay implements ShooterIO {
   public void updateInputs(ShooterInputs inputs) {}
 
   @Override
-  public void setVoltage(double voltage) {}
+  public void setVelocity(double voltage) {}
 
   @Override
   public void setCurrentLimits(double supplyLimit) {}

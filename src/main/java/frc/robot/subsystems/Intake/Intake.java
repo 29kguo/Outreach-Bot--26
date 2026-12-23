@@ -43,11 +43,11 @@ public class Intake extends SubsystemBase {
   }
 
   public void idlePeriodic() {
-    m_io.setVoltage(IntakeConstants.kIdleVoltage.get());
+    m_io.setVelocity(IntakeConstants.kIdleVelocity.get());
   }
 
   public void spinningPeriodic() {
-    m_io.setVoltage(IntakeConstants.kIntakingVoltage.get());
+    m_io.setVelocity(IntakeConstants.kIntakingVelocity.get());
   }
 
   public void updateState(IntakeState state) {

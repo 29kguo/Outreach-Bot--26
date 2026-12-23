@@ -27,7 +27,7 @@ public class IntakeIOSim implements IntakeIO {
   }
 
   @Override
-  public void setVoltage(double voltage) {
+  public void setVelocity(double voltage) {
     m_voltage = voltage;
   }
 

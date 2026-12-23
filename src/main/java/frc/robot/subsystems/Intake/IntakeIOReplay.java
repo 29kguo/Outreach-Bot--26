@@ -5,7 +5,7 @@ public class IntakeIOReplay implements IntakeIO {
   public void updateInputs(IntakeInputs inputs) {}
 
   @Override
-  public void setVoltage(double voltage) {}
+  public void setVelocity(double voltage) {}
 
   @Override
   public void setCurrentLimits(double supplyLimit) {}

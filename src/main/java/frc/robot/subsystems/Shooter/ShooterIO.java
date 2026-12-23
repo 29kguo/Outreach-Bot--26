@@ -8,15 +8,17 @@ public interface ShooterIO {
     public double motor1voltage;
     public double motor1current;
     public double motor1output;
+    public double motor1velocity;
 
     public double motor2voltage;
     public double motor2current;
     public double motor2output;
+    public double motor2velocity;
   }
 
   public void updateInputs(ShooterInputs inputs);
 
-  public void setVoltage(double voltage);
+  public void setVelocity(double velocity);
 
   public void setCurrentLimits(double supplyLimit);
 

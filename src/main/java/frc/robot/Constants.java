@@ -40,7 +40,7 @@ public final class Constants {
   public static final Mode kSimMode = Mode.SIM;
   public static final Mode kCurrentMode = RobotBase.isReal() ? kRealMode : kSimMode;
 
-  public static final boolean kUsePhoenixDiagnosticServer = true;
+  public static final boolean kUsePhoenixDiagnosticServer = false;
 
   // set to false to disable the base refresh manager
   public static final boolean kUseBaseRefreshManager = false;
@@ -202,10 +202,10 @@ public final class Constants {
   }
 
   public static final class IntakeConstants {
-    public static final LoggedTunableNumber kIntakingVoltage =
-        new LoggedTunableNumber("Intake/intakingVoltage", -8.0);
-    public static final LoggedTunableNumber kIdleVoltage =
-        new LoggedTunableNumber("Intake/idleVoltage", 0.0);
+    public static final LoggedTunableNumber kIntakingVelocity =
+        new LoggedTunableNumber("Intake/intakingVelocity", -8.0);
+    public static final LoggedTunableNumber kIdleVelocity =
+        new LoggedTunableNumber("Intake/idleVelocity", 0.0);
     public static final LoggedTunableNumber kIntakeP = new LoggedTunableNumber("Intake P", 1.0);
     public static final LoggedTunableNumber kIntakeI = new LoggedTunableNumber("Intake I", 1.0);
     public static final LoggedTunableNumber kIntakeD = new LoggedTunableNumber("Intake D", 1.0);
@@ -220,10 +220,10 @@ public final class Constants {
 
   public static final class ShooterConstants {
     public static final double kGearRatio = 10.0 / 82.0;
-    public static final LoggedTunableNumber kIdleVoltage =
-        new LoggedTunableNumber("ShooterIdleVoltage", 0);
-    public static final LoggedTunableNumber kShootingVoltage =
-        new LoggedTunableNumber("ShootingVoltage", -3);
+    public static final LoggedTunableNumber kIdleVelocity =
+        new LoggedTunableNumber("ShooterIdleVelocity", 0);
+    public static final LoggedTunableNumber kShootingVelocity =
+        new LoggedTunableNumber("ShootingVelocity", -3);
     public static final LoggedTunableNumber kShooterP = new LoggedTunableNumber("Shooter P", 1.0);
     public static final LoggedTunableNumber kShooterI = new LoggedTunableNumber("Shooter I", 1.0);
     public static final LoggedTunableNumber kShooterD = new LoggedTunableNumber("Shooter D", 1.0);

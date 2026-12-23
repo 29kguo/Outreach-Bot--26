@@ -8,11 +8,12 @@ public interface IntakeIO {
     public double voltage;
     public double current;
     public double output;
+    public double velocity;
   }
 
   public void updateInputs(IntakeInputs inputs);
 
-  public void setVoltage(double voltage);
+  public void setVelocity(double velocity);
 
   public void setCurrentLimits(double supplyLimit);
 
