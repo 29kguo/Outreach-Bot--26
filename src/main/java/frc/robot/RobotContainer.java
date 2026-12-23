@@ -4,7 +4,7 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.oi.DriverControls;
-import frc.robot.oi.DriverControlsXbox;
+import frc.robot.oi.DriverControlsPS5;
 import frc.robot.subsystems.Drive.Drive;
 import frc.robot.subsystems.Drive.GyroIO;
 import frc.robot.subsystems.Drive.GyroIOPigeon2;
@@ -83,7 +83,7 @@ public class RobotContainer {
     m_drive = drive;
     m_intake = intake;
     m_shooter = shooter;
-    m_controller = new DriverControlsXbox(0);
+    m_controller = new DriverControlsPS5(0);
 
     RobotState.startInstance(m_intake, m_shooter);
 
