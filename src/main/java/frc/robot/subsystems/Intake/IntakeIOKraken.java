@@ -61,7 +61,7 @@ public class IntakeIOKraken implements IntakeIO {
       i++;
     }
 
-    StatusSignal.setUpdateFrequencyForAll(
+    BaseStatusSignal.setUpdateFrequencyForAll(
         50, m_Connected, m_Voltage, m_Velocity, m_SupplyCurrent, m_StatorCurrent);
   }
 

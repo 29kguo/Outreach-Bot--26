@@ -96,7 +96,7 @@ public class ShooterIOKraken implements ShooterIO {
     m_leftStatorCurrent = m_feeder1motor.getStatorCurrent();
     m_rightStatorCurrent = m_feeder2motor.getStatorCurrent();
 
-    StatusSignal.setUpdateFrequencyForAll(
+    BaseStatusSignal.setUpdateFrequencyForAll(
         50,
         m_leftConnected,
         m_rightConnected,
