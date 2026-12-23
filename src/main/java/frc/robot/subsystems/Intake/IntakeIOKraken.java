@@ -61,6 +61,16 @@ public class IntakeIOKraken implements IntakeIO {
       i++;
     }
 
+    m_Connected = m_motor.getConnectedMotor();
+
+    m_Voltage = m_motor.getMotorVoltage();
+
+    m_Velocity = m_motor.getVelocity();
+
+    m_SupplyCurrent = m_motor.getSupplyCurrent();
+
+    m_StatorCurrent = m_motor.getStatorCurrent();
+
     BaseStatusSignal.setUpdateFrequencyForAll(
         50, m_Connected, m_Voltage, m_Velocity, m_SupplyCurrent, m_StatorCurrent);
   }
