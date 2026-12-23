@@ -203,7 +203,7 @@ public final class Constants {
 
   public static final class IntakeConstants {
     public static final LoggedTunableNumber kIntakingVelocity =
-        new LoggedTunableNumber("Intake/intakingVelocity", -8.0);
+        new LoggedTunableNumber("Intake/intakingVelocity", 12.0);
     public static final LoggedTunableNumber kIdleVelocity =
         new LoggedTunableNumber("Intake/idleVelocity", 0.0);
     public static final LoggedTunableNumber kIntakeP = new LoggedTunableNumber("Intake P", 1.0);
