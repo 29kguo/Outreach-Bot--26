@@ -13,7 +13,7 @@ public class ShooterIOKraken implements ShooterIO {
     m_feeder1motor = new TalonFX(Port1, bus);
     m_feeder2motor = new TalonFX(Port2, bus);
 
-    m_feeder2motor.setControl(new Follower(Port2, alignment));
+    m_feeder2motor.setControl(new Follower(Port1, alignment));
   }
 
   @Override
