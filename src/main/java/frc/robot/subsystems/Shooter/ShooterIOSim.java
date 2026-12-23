@@ -21,9 +21,9 @@ public class ShooterIOSim implements ShooterIO {
     m_sim.setInputVoltage(m_voltage);
     m_sim.update(0.02);
 
-    inputs.voltage = m_sim.getInputVoltage();
-    inputs.current = m_sim.getCurrentDrawAmps();
-    inputs.output = m_sim.getOutput(0);
+    inputs.motor1voltage = m_sim.getInputVoltage();
+    inputs.motor1current = m_sim.getCurrentDrawAmps();
+    inputs.motor1output = m_sim.getOutput(0);
   }
 
   @Override

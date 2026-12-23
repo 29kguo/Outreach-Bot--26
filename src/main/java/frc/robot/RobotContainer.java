@@ -47,8 +47,8 @@ public class RobotContainer {
         shooter =
             new Shooter(
                 new ShooterIOKraken(
-                    Constants.Ports.kShooter1,
-                    Constants.Ports.kShooter2,
+                    Constants.Ports.kShooter,
+                    Constants.Ports.kShooterFollower,
                     Constants.ShooterConstants.kFollowerAlignment));
         break;
 

@@ -5,9 +5,13 @@ import org.littletonrobotics.junction.AutoLog;
 public interface ShooterIO {
   @AutoLog
   public static class ShooterInputs {
-    public double voltage;
-    public double current;
-    public double output;
+    public double motor1voltage;
+    public double motor1current;
+    public double motor1output;
+
+    public double motor2voltage;
+    public double motor2current;
+    public double motor2output;
   }
 
   public void updateInputs(ShooterInputs inputs);

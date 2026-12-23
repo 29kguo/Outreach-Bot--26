@@ -327,21 +327,21 @@ public final class Constants {
   }
 
   public static final class Ports {
-    public static final int kFrontLeftDrive = 0;
-    public static final int kFrontLeftTurn = 1;
-    public static final int kFrontLeftCancoder = 2;
+    public static final int kFrontLeftDrive = 16;
+    public static final int kFrontLeftTurn = 13;
+    public static final int kFrontLeftCancoder = 3;
 
-    public static final int kFrontRightDrive = 3;
-    public static final int kFrontRightTurn = 4;
-    public static final int kFrontRightCancoder = 5;
+    public static final int kFrontRightDrive = 10;
+    public static final int kFrontRightTurn = 1;
+    public static final int kFrontRightCancoder = 12;
 
-    public static final int kBackLeftDrive = 6;
-    public static final int kBackLeftTurn = 7;
-    public static final int kBackLeftCancoder = 8;
+    public static final int kBackLeftDrive = 8;
+    public static final int kBackLeftTurn = 14;
+    public static final int kBackLeftCancoder = 9;
 
-    public static final int kBackRightDrive = 9;
-    public static final int kBackRightTurn = 10;
-    public static final int kBackRightCancoder = 11;
+    public static final int kBackRightDrive = 52;
+    public static final int kBackRightTurn = 34;
+    public static final int kBackRightCancoder = 6;
 
     public static final int kLFPort = 1;
     public static final int kLRPort = 2;
@@ -352,13 +352,11 @@ public final class Constants {
 
     public static final String kDriveCanivoreName = "Drivetrain";
 
-    public static final int kIntake = 12;
-    public static final int kShooter1 = 13;
-    public static final int kShooter2 = 14;
+    public static final int kIntake = 15;
+    public static final int kShooter = 31;
+    public static final int kShooterFollower = 46;
 
     public static final String kMainCanivoreName = "Main";
-    public static final String kIntakeCanivoreName = "Intake";
-    public static final String kShooterCanivoreName = "Shooter";
   }
 
   public static final class FieldConstants {

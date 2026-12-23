@@ -17,19 +17,18 @@ public class ShooterIOKraken implements ShooterIO {
 
   @Override
   public void updateInputs(ShooterInputs inputs) {
-    inputs.voltage = m_feeder1motor.getSupplyVoltage().getValueAsDouble();
-    inputs.current = m_feeder1motor.getSupplyCurrent().getValueAsDouble();
-    inputs.output = m_feeder1motor.getMotorVoltage().getValueAsDouble();
+    inputs.motor1voltage = m_feeder1motor.getSupplyVoltage().getValueAsDouble();
+    inputs.motor1current = m_feeder1motor.getSupplyCurrent().getValueAsDouble();
+    inputs.motor1output = m_feeder1motor.getMotorVoltage().getValueAsDouble();
 
-    inputs.voltage = m_feeder2motor.getSupplyVoltage().getValueAsDouble();
-    inputs.current = m_feeder2motor.getSupplyCurrent().getValueAsDouble();
-    inputs.output = m_feeder2motor.getMotorVoltage().getValueAsDouble();
+    inputs.motor2voltage = m_feeder2motor.getSupplyVoltage().getValueAsDouble();
+    inputs.motor2current = m_feeder2motor.getSupplyCurrent().getValueAsDouble();
+    inputs.motor2output = m_feeder2motor.getMotorVoltage().getValueAsDouble();
   }
 
   @Override
   public void setVoltage(double volt) {
     m_feeder1motor.setVoltage(volt);
-    m_feeder2motor.setVoltage(volt);
   }
 
   @Override
