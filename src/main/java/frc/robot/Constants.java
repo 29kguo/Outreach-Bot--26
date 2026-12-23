@@ -5,6 +5,7 @@ import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.KilogramSquareMeters;
 import static edu.wpi.first.units.Units.Pounds;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
@@ -350,13 +351,13 @@ public final class Constants {
 
     public static final int kPigeon = 22;
 
-    public static final String kDriveCanivoreName = "Drivetrain";
+    public static final CANBus kDriveCanivoreName = new CANBus("Drivetrain");
 
     public static final int kIntake = 15;
     public static final int kShooter = 31;
     public static final int kShooterFollower = 46;
 
-    public static final String kMainCanivoreName = "Main";
+    public static final CANBus kMainCanivoreName = new CANBus("Goat");
   }
 
   public static final class FieldConstants {

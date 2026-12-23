@@ -1,5 +1,6 @@
 package frc.robot.subsystems.Shooter;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
@@ -8,9 +9,9 @@ public class ShooterIOKraken implements ShooterIO {
   private TalonFX m_feeder1motor;
   private TalonFX m_feeder2motor;
 
-  public ShooterIOKraken(int Port1, int Port2, MotorAlignmentValue alignment) {
-    m_feeder1motor = new TalonFX(Port1);
-    m_feeder2motor = new TalonFX(Port2);
+  public ShooterIOKraken(int Port1, int Port2, MotorAlignmentValue alignment, CANBus bus) {
+    m_feeder1motor = new TalonFX(Port1, bus);
+    m_feeder2motor = new TalonFX(Port2, bus);
 
     m_feeder2motor.setControl(new Follower(Port2, alignment));
   }

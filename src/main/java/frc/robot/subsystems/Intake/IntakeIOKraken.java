@@ -1,12 +1,13 @@
 package frc.robot.subsystems.Intake;
 
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 public class IntakeIOKraken implements IntakeIO {
   private TalonFX m_motor;
 
-  public IntakeIOKraken(int Port) {
-    m_motor = new TalonFX(Port);
+  public IntakeIOKraken(int Port, CANBus bus) {
+    m_motor = new TalonFX(Port, bus);
   }
 
   @Override
