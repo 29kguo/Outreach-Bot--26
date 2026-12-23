@@ -151,7 +151,7 @@ public final class Constants {
     public static final LoggedTunableNumber kDriveKS = new LoggedTunableNumber("DriveKS", 0.2);
     public static final LoggedTunableNumber kDriveKV = new LoggedTunableNumber("DriveKV", 0.72);
     public static final LoggedTunableNumber kDriveKP = new LoggedTunableNumber("DriveKP", 0.5);
-    public static final LoggedTunableNumber kTurnKP = new LoggedTunableNumber("TurnKP", 40);
+    public static final LoggedTunableNumber kTurnKP = new LoggedTunableNumber("TurnKP", 20);
     public static final LoggedTunableNumber kTurnKD = new LoggedTunableNumber("TurnKD", 0.0);
 
     public static final LoggedTunableNumber kDriveToPointMaxVelocity =
