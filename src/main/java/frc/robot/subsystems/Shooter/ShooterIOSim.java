@@ -20,10 +20,6 @@ public class ShooterIOSim implements ShooterIO {
   public void updateInputs(ShooterInputs inputs) {
     m_sim.setInputVoltage(m_voltage);
     m_sim.update(0.02);
-
-    inputs.motor1voltage = m_sim.getInputVoltage();
-    inputs.motor1current = m_sim.getCurrentDrawAmps();
-    inputs.motor1output = m_sim.getOutput(0);
   }
 
   @Override
@@ -35,7 +31,7 @@ public class ShooterIOSim implements ShooterIO {
   public void setCurrentLimits(double supplyLimit) {}
 
   @Override
-  public void setPIDFF(double kP, double kI, double kD, double kS) {
+  public void setPIDFF(int slot, double p, double i, double d, double kv) {
     // no PID for sim
   }
 }

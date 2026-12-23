@@ -25,10 +25,11 @@ public class Intake extends SubsystemBase {
     m_profiles = new frc.robot.util.SubsystemProfiles<>(periodicHash, IntakeState.kIdle);
     if (Robot.isReal()) {
       m_io.setPIDFF(
+          0,
           IntakeConstants.kIntakeP.get(),
           IntakeConstants.kIntakeI.get(),
           IntakeConstants.kIntakeD.get(),
-          IntakeConstants.kIntakeKS.get());
+          IntakeConstants.kIntakeKV.get());
     }
   }
 

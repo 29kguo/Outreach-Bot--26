@@ -11,5 +11,5 @@ public class IntakeIOReplay implements IntakeIO {
   public void setCurrentLimits(double supplyLimit) {}
 
   @Override
-  public void setPIDFF(double kP, double kI, double kD, double kS) {}
+  public void setPIDFF(int slot, double p, double i, double d, double kv) {}
 }

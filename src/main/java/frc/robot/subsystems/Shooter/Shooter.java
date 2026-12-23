@@ -27,10 +27,11 @@ public class Shooter extends SubsystemBase {
     m_profiles = new frc.robot.util.SubsystemProfiles<>(periodicHash, ShooterState.kIdle);
     if (Robot.isReal()) {
       m_io.setPIDFF(
+          0,
           ShooterConstants.kShooterP.get(),
           ShooterConstants.kShooterI.get(),
           ShooterConstants.kShooterD.get(),
-          ShooterConstants.kShooterKS.get());
+          ShooterConstants.kShooterKV.get());
     }
   }
 

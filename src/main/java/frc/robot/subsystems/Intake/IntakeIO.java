@@ -5,10 +5,17 @@ import org.littletonrobotics.junction.AutoLog;
 public interface IntakeIO {
   @AutoLog
   public static class IntakeInputs {
+    public double velocityRPS;
+
+    public double desired;
+
+    public double supplyCurrent;
+
+    public double statorCurrent;
+
     public double voltage;
-    public double current;
-    public double output;
-    public double velocity;
+
+    public boolean connected;
   }
 
   public void updateInputs(IntakeInputs inputs);
@@ -17,5 +24,5 @@ public interface IntakeIO {
 
   public void setCurrentLimits(double supplyLimit);
 
-  public void setPIDFF(double kP, double kI, double kD, double kS);
+  public void setPIDFF(int slot, double p, double i, double d, double kv);
 }
