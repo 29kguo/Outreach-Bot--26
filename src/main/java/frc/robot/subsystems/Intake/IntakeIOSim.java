@@ -20,10 +20,6 @@ public class IntakeIOSim implements IntakeIO {
   public void updateInputs(IntakeInputs inputs) {
     m_sim.setInputVoltage(m_voltage);
     m_sim.update(0.02);
-
-    inputs.voltage = m_sim.getInputVoltage();
-    inputs.current = m_sim.getCurrentDrawAmps();
-    inputs.output = m_sim.getOutput(0);
   }
 
   @Override
