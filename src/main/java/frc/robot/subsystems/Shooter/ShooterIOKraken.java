@@ -113,7 +113,7 @@ public class ShooterIOKraken implements ShooterIO {
   @Override
   public void updateInputs(ShooterInputs inputs) {
     BaseStatusSignal.refreshAll(
-        m_leftVelocity,
+        m_leftVoltage,
         m_rightVoltage,
         m_leftVelocity,
         m_rightVelocity,
