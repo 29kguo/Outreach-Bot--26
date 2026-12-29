@@ -236,8 +236,8 @@ public final class Constants {
     public static final LoggedTunableNumber kShootingVelocity =
         new LoggedTunableNumber("ShootingVelocity", -3);
     public static final LoggedTunableNumber kShooterP = new LoggedTunableNumber("Shooter P", 1.0);
-    public static final LoggedTunableNumber kShooterI = new LoggedTunableNumber("Shooter I", 1.0);
-    public static final LoggedTunableNumber kShooterD = new LoggedTunableNumber("Shooter D", 1.0);
+    public static final LoggedTunableNumber kShooterI = new LoggedTunableNumber("Shooter I", 0.0);
+    public static final LoggedTunableNumber kShooterD = new LoggedTunableNumber("Shooter D", 0.0);
     public static final LoggedTunableNumber kShooterKV =
         new LoggedTunableNumber("Shooter kV", 0.12);
     public static final LoggedTunableNumber kShooterKS = new LoggedTunableNumber("Shooter kS", 1.0);
@@ -251,9 +251,9 @@ public final class Constants {
     public static final LoggedTunableNumber kShooterSimP =
         new LoggedTunableNumber("Shooter P", 1.0);
     public static final LoggedTunableNumber kShooterSimI =
-        new LoggedTunableNumber("Shooter I", 1.0);
+        new LoggedTunableNumber("Shooter I", 0.0);
     public static final LoggedTunableNumber kShooterSimD =
-        new LoggedTunableNumber("Shooter D", 1.0);
+        new LoggedTunableNumber("Shooter D", 0.0);
     public static final LoggedTunableNumber kShooterSimKV =
         new LoggedTunableNumber("Shooter kV", 0.12);
     public static final LoggedTunableNumber kShooterSimKS =
