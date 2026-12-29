@@ -384,8 +384,8 @@ public final class Constants {
     public static final CANBus kDriveCanivoreName = new CANBus("Drivetrain");
 
     public static final int kIntake = 15;
-    public static final int kShooter = 31;
-    public static final int kShooterFollower = 46;
+    public static final int kShooter = 46;
+    public static final int kShooterFollower = 31;
 
     public static final CANBus kMainCanivoreName = new CANBus("Goat");
   }
