@@ -52,12 +52,13 @@ public class IntakeIOKraken implements IntakeIO {
 
     var motorOutput = new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake);
 
-    var feedback =
-        new FeedbackConfigs().withSensorToMechanismRatio(IntakeConstants.kGearRatio);
+    var feedback = new FeedbackConfigs().withSensorToMechanismRatio(IntakeConstants.kGearRatio);
 
     m_config =
-        new TalonFXConfiguration().withCurrentLimits(currentLimits).withMotorOutput(motorOutput).withFeedback(feedback);
-    
+        new TalonFXConfiguration()
+            .withCurrentLimits(currentLimits)
+            .withMotorOutput(motorOutput)
+            .withFeedback(feedback);
 
     StatusCode applied = m_motor.getConfigurator().apply(m_config);
     int i = 0;
@@ -116,6 +117,6 @@ public class IntakeIOKraken implements IntakeIO {
 
   @Override
   public void setSlot(int slot) {
-      slot = 0;
+    slot = 0;
   }
 }

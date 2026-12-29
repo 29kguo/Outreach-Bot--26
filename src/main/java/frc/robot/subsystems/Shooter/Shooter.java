@@ -46,7 +46,7 @@ public class Shooter extends SubsystemBase {
   }
 
   public void idlePeriodic() {
-    //set to brake
+    // set to brake
   }
 
   public void spinningPeriodic() {

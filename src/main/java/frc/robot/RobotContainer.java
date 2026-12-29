@@ -1,7 +1,7 @@
 package frc.robot;
 
 import frc.robot.oi.DriverControls;
-import frc.robot.oi.DriverControlsPS5;
+import frc.robot.oi.DriverControlsXbox;
 import frc.robot.subsystems.Intake.Intake;
 import frc.robot.subsystems.Intake.Intake.IntakeState;
 import frc.robot.subsystems.Intake.IntakeIOKraken;
@@ -111,7 +111,7 @@ public class RobotContainer {
   }
 
   private void configureControllers() {
-    m_controller = new DriverControlsPS5(0);
+    m_controller = new DriverControlsXbox(0);
   }
 
   private void configureCommands() {}

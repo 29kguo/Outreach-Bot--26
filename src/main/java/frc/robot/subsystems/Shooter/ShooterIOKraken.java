@@ -19,7 +19,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.ConnectedMotorValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
@@ -71,9 +70,15 @@ public class ShooterIOKraken implements ShooterIO {
         new FeedbackConfigs().withSensorToMechanismRatio(ShooterConstants.kGearRatioLower);
 
     m_configUpper =
-        new TalonFXConfiguration().withCurrentLimits(currentLimits).withMotorOutput(motorOutput).withFeedback(feedbackUpper);
+        new TalonFXConfiguration()
+            .withCurrentLimits(currentLimits)
+            .withMotorOutput(motorOutput)
+            .withFeedback(feedbackUpper);
     m_configLower =
-      new TalonFXConfiguration().withCurrentLimits(currentLimits).withMotorOutput(motorOutput).withFeedback(feedbackLower);
+        new TalonFXConfiguration()
+            .withCurrentLimits(currentLimits)
+            .withMotorOutput(motorOutput)
+            .withFeedback(feedbackLower);
 
     StatusCode applied = m_upperMotor.getConfigurator().apply(m_configUpper);
     int i = 0;
@@ -173,12 +178,10 @@ public class ShooterIOKraken implements ShooterIO {
 
     m_upperMotor.getConfigurator().apply(configs, 0.0);
     m_lowerMotor.getConfigurator().apply(configs, 0.0);
-
-  
   }
 
   @Override
   public void setSlot(int slot) {
-      slot = 0;
+    slot = 0;
   }
 }

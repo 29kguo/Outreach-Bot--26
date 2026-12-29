@@ -1,18 +1,15 @@
 package frc.robot.subsystems.Intake;
 
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import frc.robot.Constants.IntakeConstants;
-
-import com.ctre.phoenix6.configs.SlotConfigs;
-
-import edu.wpi.first.math.controller.PIDController;
 
 public class IntakeIOSim implements IntakeIO {
   private DCMotorSim m_sim;
   private PIDController m_controller = new PIDController(0.0, 0.0, 0.0);
   private double m_kv = 0.0;
-  
+
   public IntakeIOSim() {
 
     var plant =
@@ -25,8 +22,8 @@ public class IntakeIOSim implements IntakeIO {
   @Override
   public void updateInputs(IntakeInputs inputs) {
     var volts =
-      m_controller.calculate(m_sim.getAngularVelocityRPM()/60) 
-      + m_kv * m_controller.getSetpoint();
+        m_controller.calculate(m_sim.getAngularVelocityRPM() / 60)
+            + m_kv * m_controller.getSetpoint();
     m_sim.setInputVoltage(volts);
     m_sim.update(0.02);
 

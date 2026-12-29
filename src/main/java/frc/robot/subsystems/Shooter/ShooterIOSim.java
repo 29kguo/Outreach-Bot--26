@@ -15,23 +15,27 @@ public class ShooterIOSim implements ShooterIO {
 
     var plantUpper =
         LinearSystemId.createDCMotorSystem(
-            ShooterConstants.kSimGearbox, ShooterConstants.kSimMOI, ShooterConstants.kSimGearingUpper);
+            ShooterConstants.kSimGearbox,
+            ShooterConstants.kSimMOI,
+            ShooterConstants.kSimGearingUpper);
     m_simUpper = new DCMotorSim(plantUpper, ShooterConstants.kSimGearbox);
 
     var plantLower =
         LinearSystemId.createDCMotorSystem(
-            ShooterConstants.kSimGearbox, ShooterConstants.kSimMOI, ShooterConstants.kGearRatioLower);
+            ShooterConstants.kSimGearbox,
+            ShooterConstants.kSimMOI,
+            ShooterConstants.kGearRatioLower);
     m_simLower = new DCMotorSim(plantLower, ShooterConstants.kSimGearbox);
   }
 
   @Override
   public void updateInputs(ShooterInputs inputs) {
-   var voltsUpper =
-      m_controller.calculate(m_simUpper.getAngularVelocityRPM()/60) 
-      + m_kv * m_controller.getSetpoint();
+    var voltsUpper =
+        m_controller.calculate(m_simUpper.getAngularVelocityRPM() / 60)
+            + m_kv * m_controller.getSetpoint();
     var voltsLower =
-      m_controller.calculate(m_simLower.getAngularVelocityRPM() / 60) 
-      + m_kv * m_controller.getSetpoint();
+        m_controller.calculate(m_simLower.getAngularVelocityRPM() / 60)
+            + m_kv * m_controller.getSetpoint();
 
     m_simUpper.setInputVoltage(voltsUpper);
     m_simLower.setInputVoltage(voltsLower);
@@ -54,20 +58,19 @@ public class ShooterIOSim implements ShooterIO {
 
   @Override
   public void setVelocity(double velocity) {
-    m_controller.setSetpoint(velocity);;
+    m_controller.setSetpoint(velocity);
+    ;
   }
 
   @Override
-  public void setCurrentLimits(double supplyLimit) {
-
-  }
+  public void setCurrentLimits(double supplyLimit) {}
 
   @Override
   public void setPIDFF(int slot, double p, double i, double d, double kv, double ks) {
     m_controller.setPID(p, i, d);
     m_kv = kv;
   }
+
   @Override
   public void setSlot(int slot) {}
-  
 }

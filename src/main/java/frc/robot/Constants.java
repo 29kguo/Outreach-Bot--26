@@ -232,7 +232,7 @@ public final class Constants {
     public static final LoggedTunableNumber kShooterKV =
         new LoggedTunableNumber("Shooter kV", 0.12);
     public static final LoggedTunableNumber kShooterKS = new LoggedTunableNumber("Shooter kS", 1.0);
-    
+
     // sim
     public static final DCMotor kSimGearbox = DCMotor.getKrakenX60(1);
     public static final double kSimMOI = .005;
