@@ -30,7 +30,6 @@ public class DriverControlsPS5 implements DriverControls {
     return m_controller.getRightX();
   }
 
-
   @Override
   public double getRotation() {
     return m_controller.getRightX();

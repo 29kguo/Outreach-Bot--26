@@ -20,7 +20,6 @@ import frc.robot.subsystems.Shooter.ShooterIOKraken;
 import frc.robot.subsystems.Shooter.ShooterIOReplay;
 import frc.robot.subsystems.Shooter.ShooterIOSim;
 
-
 public class RobotContainer {
   private Drive m_drive;
   private Intake m_intake;
@@ -38,12 +37,12 @@ public class RobotContainer {
     switch (Constants.kCurrentMode) {
       case REAL:
         m_drive =
-        new Drive(
-        new GyroIOPigeon2(true),
-        new ModuleIOTalonFX(0), // front left
-        new ModuleIOTalonFX(1), // front right
-        new ModuleIOTalonFX(2), // back left
-        new ModuleIOTalonFX(3)); // back right
+            new Drive(
+                new GyroIOPigeon2(true),
+                new ModuleIOTalonFX(0), // front left
+                new ModuleIOTalonFX(1), // front right
+                new ModuleIOTalonFX(2), // back left
+                new ModuleIOTalonFX(3)); // back right
         m_intake =
             new Intake(
                 new IntakeIOKraken(Constants.Ports.kIntake, Constants.Ports.kMainCanivoreName));
@@ -57,24 +56,24 @@ public class RobotContainer {
 
       case SIM:
         m_drive =
-        new Drive(
-        new GyroIOPigeon2(false) {}, 
-        new ModuleIOSim(),
-        new ModuleIOSim(),
-        new ModuleIOSim(),
-        new ModuleIOSim());
+            new Drive(
+                new GyroIOPigeon2(false) {},
+                new ModuleIOSim(),
+                new ModuleIOSim(),
+                new ModuleIOSim(),
+                new ModuleIOSim());
         m_intake = new Intake(new IntakeIOSim());
         m_shooter = new Shooter(new ShooterIOSim());
         break;
 
-      default: 
+      default:
         m_drive =
-        new Drive(
-        new GyroIOReplay(),
-        new ModuleIOReplay(),
-        new ModuleIOReplay(),
-        new ModuleIOReplay(),
-        new ModuleIOReplay());
+            new Drive(
+                new GyroIOReplay(),
+                new ModuleIOReplay(),
+                new ModuleIOReplay(),
+                new ModuleIOReplay(),
+                new ModuleIOReplay());
         m_intake = new Intake(new IntakeIOReplay());
         m_shooter = new Shooter(new ShooterIOReplay());
         break;
@@ -86,7 +85,11 @@ public class RobotContainer {
   private void configureButtonBindings() {
     m_drive.setDefaultCommand(
         DriveCommands.joystickDrive(
-            m_drive, m_controller::getForward, m_controller::getStrafe, m_controller::getTurn, false));
+            m_drive,
+            m_controller::getForward,
+            m_controller::getStrafe,
+            m_controller::getTurn,
+            false));
 
     m_controller
         .intake()

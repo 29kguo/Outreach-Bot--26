@@ -14,7 +14,8 @@ public class DriverControlsXbox implements DriverControls {
   public double getMovement() {
     return m_controller.getLeftY();
   }
-@Override
+
+  @Override
   public double getForward() {
     return m_controller.getLeftY();
   }
@@ -28,7 +29,7 @@ public class DriverControlsXbox implements DriverControls {
   public double getTurn() {
     return m_controller.getRightX();
   }
-  
+
   @Override
   public double getRotation() {
     return m_controller.getRightX();
