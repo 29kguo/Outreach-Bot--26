@@ -33,20 +33,20 @@ public class ShooterIOKraken implements ShooterIO {
 
   private VelocityVoltage m_velocityControl = new VelocityVoltage(0).withEnableFOC(true);
 
-  private StatusSignal<ConnectedMotorValue> m_leftConnected;
-  private StatusSignal<ConnectedMotorValue> m_rightConnected;
+  private StatusSignal<ConnectedMotorValue> m_lowerConnected;
+  private StatusSignal<ConnectedMotorValue> m_upperConnected;
 
-  private StatusSignal<Voltage> m_leftVoltage;
-  private StatusSignal<Voltage> m_rightVoltage;
+  private StatusSignal<Voltage> m_lowerVoltage;
+  private StatusSignal<Voltage> m_upperVoltage;
 
-  private StatusSignal<AngularVelocity> m_leftVelocity;
-  private StatusSignal<AngularVelocity> m_rightVelocity;
+  private StatusSignal<AngularVelocity> m_lowerVelocity;
+  private StatusSignal<AngularVelocity> m_upperVelocity;
 
-  private StatusSignal<Current> m_leftSupplyCurrent;
-  private StatusSignal<Current> m_rightSupplyCurrent;
+  private StatusSignal<Current> m_lowerSupplyCurrent;
+  private StatusSignal<Current> m_upperSupplyCurrent;
 
-  private StatusSignal<Current> m_leftStatorCurrent;
-  private StatusSignal<Current> m_rightStatorCurrent;
+  private StatusSignal<Current> m_lowerStatorCurrent;
+  private StatusSignal<Current> m_upperStatorCurrent;
 
   private double m_desired = 0.0;
 
@@ -98,61 +98,61 @@ public class ShooterIOKraken implements ShooterIO {
 
     m_lowerMotor.setControl(new Follower(Port1, MotorAlignmentValue.Aligned));
 
-    m_leftConnected = m_upperMotor.getConnectedMotor();
-    m_rightConnected = m_lowerMotor.getConnectedMotor();
+    m_upperConnected = m_upperMotor.getConnectedMotor();
+    m_lowerConnected = m_lowerMotor.getConnectedMotor();
 
-    m_leftVoltage = m_upperMotor.getMotorVoltage();
-    m_rightVoltage = m_lowerMotor.getMotorVoltage();
+    m_upperVoltage = m_upperMotor.getMotorVoltage();
+    m_lowerVoltage = m_lowerMotor.getMotorVoltage();
 
-    m_leftVelocity = m_upperMotor.getVelocity();
-    m_rightVelocity = m_lowerMotor.getVelocity();
+    m_upperVelocity = m_upperMotor.getVelocity();
+    m_lowerVelocity = m_lowerMotor.getVelocity();
 
-    m_leftSupplyCurrent = m_upperMotor.getSupplyCurrent();
-    m_rightSupplyCurrent = m_lowerMotor.getSupplyCurrent();
+    m_upperSupplyCurrent = m_upperMotor.getSupplyCurrent();
+    m_lowerSupplyCurrent = m_lowerMotor.getSupplyCurrent();
 
-    m_leftStatorCurrent = m_upperMotor.getStatorCurrent();
-    m_rightStatorCurrent = m_lowerMotor.getStatorCurrent();
+    m_upperStatorCurrent = m_upperMotor.getStatorCurrent();
+    m_lowerStatorCurrent = m_lowerMotor.getStatorCurrent();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50,
-        m_leftConnected,
-        m_rightConnected,
-        m_leftVoltage,
-        m_rightVoltage,
-        m_leftVelocity,
-        m_rightVelocity,
-        m_leftSupplyCurrent,
-        m_rightSupplyCurrent,
-        m_leftStatorCurrent,
-        m_rightStatorCurrent);
+        m_lowerConnected,
+        m_upperConnected,
+        m_lowerVoltage,
+        m_upperVoltage,
+        m_lowerVelocity,
+        m_upperVelocity,
+        m_lowerSupplyCurrent,
+        m_upperSupplyCurrent,
+        m_lowerStatorCurrent,
+        m_upperStatorCurrent);
   }
 
   @Override
   public void updateInputs(ShooterInputs inputs) {
     BaseStatusSignal.refreshAll(
-        m_leftVoltage,
-        m_rightVoltage,
-        m_leftVelocity,
-        m_rightVelocity,
-        m_leftConnected,
-        m_rightConnected,
-        m_leftSupplyCurrent,
-        m_rightSupplyCurrent,
-        m_leftStatorCurrent,
-        m_rightStatorCurrent);
-    inputs.leftConnected = m_leftConnected.getValue() != ConnectedMotorValue.Unknown;
-    inputs.leftVoltage = m_leftVoltage.getValue().in(Volts);
-    inputs.leftVelocityRPS = m_leftVelocity.getValue().in(RotationsPerSecond);
-    inputs.leftSupplyCurrent = m_leftSupplyCurrent.getValue().in(Amps);
-    inputs.leftStatorCurrent = m_leftStatorCurrent.getValue().in(Amps);
-    inputs.leftDesired = m_desired;
+        m_lowerVoltage,
+        m_upperVoltage,
+        m_lowerVelocity,
+        m_upperVelocity,
+        m_lowerConnected,
+        m_upperConnected,
+        m_lowerSupplyCurrent,
+        m_upperSupplyCurrent,
+        m_lowerStatorCurrent,
+        m_upperStatorCurrent);
+    inputs.lowerConnected = m_lowerConnected.getValue() != ConnectedMotorValue.Unknown;
+    inputs.lowerVoltage = m_lowerVoltage.getValue().in(Volts);
+    inputs.upperVelocityRPS = m_lowerVelocity.getValue().in(RotationsPerSecond);
+    inputs.lowerSupplyCurrent = m_lowerSupplyCurrent.getValue().in(Amps);
+    inputs.lowerStatorCurrent = m_lowerStatorCurrent.getValue().in(Amps);
+    inputs.lowerDesired = m_desired;
 
-    inputs.rightConnected = m_rightConnected.getValue() != ConnectedMotorValue.Unknown;
-    inputs.rightVoltage = m_rightVoltage.getValue().in(Volts);
-    inputs.rightVelocityRPS = m_rightVelocity.getValue().in(RotationsPerSecond);
-    inputs.rightSupplyCurrent = m_rightSupplyCurrent.getValue().in(Amps);
-    inputs.rightStatorCurrent = m_rightStatorCurrent.getValue().in(Amps);
-    inputs.rightDesired = m_desired;
+    inputs.upperConnected = m_upperConnected.getValue() != ConnectedMotorValue.Unknown;
+    inputs.upperVoltage = m_upperVoltage.getValue().in(Volts);
+    inputs.lowerVelocityRPS = m_upperVelocity.getValue().in(RotationsPerSecond);
+    inputs.upperSupplyCurrent = m_upperSupplyCurrent.getValue().in(Amps);
+    inputs.upperStatorCurrent = m_upperStatorCurrent.getValue().in(Amps);
+    inputs.upperDesired = m_desired;
   }
 
   @Override

@@ -1,7 +1,14 @@
 package frc.robot;
 
+import frc.robot.commands.DriveCommands;
 import frc.robot.oi.DriverControls;
 import frc.robot.oi.DriverControlsXbox;
+import frc.robot.subsystems.Drive.Drive;
+import frc.robot.subsystems.Drive.GyroIOPigeon2;
+import frc.robot.subsystems.Drive.GyroIOReplay;
+import frc.robot.subsystems.Drive.ModuleIOReplay;
+import frc.robot.subsystems.Drive.ModuleIOSim;
+import frc.robot.subsystems.Drive.ModuleIOTalonFX;
 import frc.robot.subsystems.Intake.Intake;
 import frc.robot.subsystems.Intake.Intake.IntakeState;
 import frc.robot.subsystems.Intake.IntakeIOKraken;
@@ -13,8 +20,9 @@ import frc.robot.subsystems.Shooter.ShooterIOKraken;
 import frc.robot.subsystems.Shooter.ShooterIOReplay;
 import frc.robot.subsystems.Shooter.ShooterIOSim;
 
+
 public class RobotContainer {
-  // private Drive m_drive;
+  private Drive m_drive;
   private Intake m_intake;
   private Shooter m_shooter;
   private DriverControls m_controller;
@@ -29,13 +37,13 @@ public class RobotContainer {
   private void configureSubsystems() {
     switch (Constants.kCurrentMode) {
       case REAL:
-        // drive =
-        // new Drive(
-        // new GyroIOPigeon2(),
-        // new ModuleIOTalonFX(0), // front left
-        // new ModuleIOTalonFX(1), // front right
-        // new ModuleIOTalonFX(2), // back left
-        // new ModuleIOTalonFX(3)); // back right
+        m_drive =
+        new Drive(
+        new GyroIOPigeon2(true),
+        new ModuleIOTalonFX(0), // front left
+        new ModuleIOTalonFX(1), // front right
+        new ModuleIOTalonFX(2), // back left
+        new ModuleIOTalonFX(3)); // back right
         m_intake =
             new Intake(
                 new IntakeIOKraken(Constants.Ports.kIntake, Constants.Ports.kMainCanivoreName));
@@ -48,25 +56,25 @@ public class RobotContainer {
         break;
 
       case SIM:
-        // drive =
-        // new Drive(
-        // new GyroIO() {}, // no physics gyro; heading stays at 0
-        // new ModuleIOSim(),
-        // new ModuleIOSim(),
-        // new ModuleIOSim(),
-        // new ModuleIOSim());
+        m_drive =
+        new Drive(
+        new GyroIOPigeon2(false) {}, 
+        new ModuleIOSim(),
+        new ModuleIOSim(),
+        new ModuleIOSim(),
+        new ModuleIOSim());
         m_intake = new Intake(new IntakeIOSim());
         m_shooter = new Shooter(new ShooterIOSim());
         break;
 
-      default: // PROTO / REPLAY: empty IO so nothing touches hardware
-        // drive =
-        // new Drive(
-        // new GyroIO() {},
-        // new ModuleIO() {},
-        // new ModuleIO() {},
-        // new ModuleIO() {},
-        // new ModuleIO() {});
+      default: 
+        m_drive =
+        new Drive(
+        new GyroIOReplay(),
+        new ModuleIOReplay(),
+        new ModuleIOReplay(),
+        new ModuleIOReplay(),
+        new ModuleIOReplay());
         m_intake = new Intake(new IntakeIOReplay());
         m_shooter = new Shooter(new ShooterIOReplay());
         break;
@@ -76,27 +84,10 @@ public class RobotContainer {
   }
 
   private void configureButtonBindings() {
-    // m_drive.setDefaultCommand(
-    // m_drive.run(
-    // () -> {
-    // // Joysticks report UP as negative, so flip. Field: +x away from driver, +y
-    // left.
-    // double x = -shape(m_controller.getMovement());
-    // double y = -shape(m_controller.getStrafe());
-    // double omega = -shape(m_controller.getRotation());
+    m_drive.setDefaultCommand(
+        DriveCommands.joystickDrive(
+            m_drive, m_controller::getForward, m_controller::getStrafe, m_controller::getTurn, false));
 
-    // m_drive.runFieldRelative(
-    // new ChassisSpeeds(
-    // x * DriveConstants.kMaxLinearSpeed,
-    // y * DriveConstants.kMaxLinearSpeed,
-    // omega * DriveConstants.kMaxAngularSpeed));
-    // }));
-
-    // Press the zero button with the robot facing away from you to reset "forward".
-    // m_controller.zeroHeading().onTrue(m_drive.runOnce(m_drive::zeroHeading));
-
-    // Intake and shooter run while their button is held (voltages live in
-    // Constants).
     m_controller
         .intake()
         .onTrue(m_intake.runOnce(() -> m_intake.updateState(IntakeState.kIntaking)));

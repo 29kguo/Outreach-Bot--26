@@ -7,7 +7,11 @@ public interface DriverControls {
   public double getMovement();
 
   /** Left/right strafe stick (left is negative). */
+  public double getForward();
+
   public double getStrafe();
+
+  public double getTurn();
 
   /** Rotation stick (left is negative). */
   public double getRotation();

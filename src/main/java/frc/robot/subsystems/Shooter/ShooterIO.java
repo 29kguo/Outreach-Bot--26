@@ -5,23 +5,23 @@ import org.littletonrobotics.junction.AutoLog;
 public interface ShooterIO {
   @AutoLog
   public static class ShooterInputs {
-    public double leftVelocityRPS;
-    public double rightVelocityRPS;
+    public double upperVelocityRPS;
+    public double lowerVelocityRPS;
 
-    public double leftDesired;
-    public double rightDesired;
+    public double lowerDesired;
+    public double upperDesired;
 
-    public double leftSupplyCurrent;
-    public double rightSupplyCurrent;
+    public double lowerSupplyCurrent;
+    public double upperSupplyCurrent;
 
-    public double leftStatorCurrent;
-    public double rightStatorCurrent;
+    public double lowerStatorCurrent;
+    public double upperStatorCurrent;
 
-    public double leftVoltage;
-    public double rightVoltage;
+    public double lowerVoltage;
+    public double upperVoltage;
 
-    public boolean leftConnected;
-    public boolean rightConnected;
+    public boolean lowerConnected;
+    public boolean upperConnected;
   }
 
   public void updateInputs(ShooterInputs inputs);

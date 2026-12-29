@@ -43,17 +43,17 @@ public class ShooterIOSim implements ShooterIO {
     m_upperSim.update(0.02);
     m_lowerSim.update(0.02);
 
-    inputs.rightVelocityRPS = m_upperSim.getAngularVelocityRPM() / 60;
-    inputs.rightDesired = m_controller.getSetpoint();
-    inputs.rightSupplyCurrent = m_upperSim.getCurrentDrawAmps();
-    inputs.rightVoltage = upperVolts;
-    inputs.rightConnected = true;
+    inputs.lowerVelocityRPS = m_upperSim.getAngularVelocityRPM() / 60;
+    inputs.upperDesired = m_controller.getSetpoint();
+    inputs.upperSupplyCurrent = m_upperSim.getCurrentDrawAmps();
+    inputs.upperVoltage = upperVolts;
+    inputs.upperConnected = true;
 
-    inputs.leftVelocityRPS = m_lowerSim.getAngularVelocityRPM() / 60;
-    inputs.leftDesired = m_controller.getSetpoint();
-    inputs.leftSupplyCurrent = m_upperSim.getCurrentDrawAmps();
-    inputs.leftVoltage = lowerVolts;
-    inputs.leftConnected = true;
+    inputs.upperVelocityRPS = m_lowerSim.getAngularVelocityRPM() / 60;
+    inputs.lowerDesired = m_controller.getSetpoint();
+    inputs.lowerSupplyCurrent = m_upperSim.getCurrentDrawAmps();
+    inputs.lowerVoltage = lowerVolts;
+    inputs.lowerConnected = true;
   }
 
   @Override
