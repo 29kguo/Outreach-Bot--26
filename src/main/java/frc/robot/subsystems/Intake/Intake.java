@@ -31,6 +31,14 @@ public class Intake extends SubsystemBase {
           IntakeConstants.kIntakeD.get(),
           IntakeConstants.kIntakeKV.get(),
           IntakeConstants.kIntakeKS.get());
+    } else {
+      m_io.setPIDFF(
+          0,
+          IntakeConstants.kIntakeSimP.get(),
+          IntakeConstants.kIntakeSimI.get(),
+          IntakeConstants.kIntakeSimD.get(),
+          IntakeConstants.kIntakeSimKV.get(),
+          IntakeConstants.kIntakeSimKS.get());
     }
   }
 
@@ -45,7 +53,7 @@ public class Intake extends SubsystemBase {
   }
 
   public void idlePeriodic() {
-    // set to brake
+    m_io.setVelocity(IntakeConstants.kIdleVelocity.get());
   }
 
   public void spinningPeriodic() {

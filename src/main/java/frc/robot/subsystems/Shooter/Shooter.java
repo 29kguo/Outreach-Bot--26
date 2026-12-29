@@ -33,6 +33,14 @@ public class Shooter extends SubsystemBase {
           ShooterConstants.kShooterD.get(),
           ShooterConstants.kShooterKV.get(),
           ShooterConstants.kShooterKS.get());
+    } else {
+      m_io.setPIDFF(
+          0,
+          ShooterConstants.kShooterSimP.get(),
+          ShooterConstants.kShooterSimI.get(),
+          ShooterConstants.kShooterSimD.get(),
+          ShooterConstants.kShooterSimKV.get(),
+          ShooterConstants.kShooterSimKS.get());
     }
   }
 
@@ -46,7 +54,7 @@ public class Shooter extends SubsystemBase {
   }
 
   public void idlePeriodic() {
-    // set to brake
+    m_io.setVelocity(ShooterConstants.kIdleVelocity.get());
   }
 
   public void spinningPeriodic() {

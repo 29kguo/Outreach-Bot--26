@@ -70,10 +70,12 @@ public final class Constants {
   public static final boolean kUseAlerts = true && kCurrentMode != Mode.SIM;
 
   public static final class DriveConstants {
-
-    public static final double kMaxInput = 0.5;
     public static final double kMaxLinearSpeed = 4.5; // meters per second
+    // Tommy - this constant is unused right now, see my comment in driveToPointPeriodic
     public static final double kMaxDriveToPointSpeed = 3.6;
+    // Tommy - delete these two constants after resolving the comment above
+    public static final double kMaxAutoscoreSpeed = 3.6;
+    public static final double kMaxAutoIntakeSpeed = 4.0;
     public static final double kMaxMeshedSpeed = 4.5;
     public static final double kMaxLinearAcceleration = 3.0; // meters per second squared
     public static final double kTrackWidthX = Units.inchesToMeters(22.75);
@@ -88,7 +90,8 @@ public final class Constants {
 
     // the exponent to raise the input to
     // ex 1.0 is linear, 2.0 is squared, etc
-    public static final double kDriveControlsExponent = 2.0;
+    public static final LoggedTunableNumber kDriveControlsExponent =
+        new LoggedTunableNumber("Drive Control Mode", 2.0);
 
     public static final Translation2d[] kModuleTranslations =
         new Translation2d[] {
@@ -104,11 +107,17 @@ public final class Constants {
     public static final ModuleLimits kModuleLimitsFree =
         new ModuleLimits(kMaxLinearSpeed, kMaxAngularSpeed, Units.degreesToRadians(1080.0));
 
-    public static final double kWheelRadius = Units.inchesToMeters(1.917);
+    public static final double kWheelRadius = Units.inchesToMeters(1.935);
     public static final double kOdometryFrequency = 250.0;
 
-    public static final double kDriveGearRatio = 6.03 / 1.;
-    public static final double kTurnGearRatio = 26.09 / 1;
+    public static final double kDriveGearRatio =
+        (50.0 / 14.0) * (17.0 / 27.0) * (45.0 / 15.0); // L2 gear ratio
+    public static final double kTurnGearRatio = 150.0 / 7.0;
+
+    public static final double kAutoAlignTolerance = 2.0;
+
+    public static final LoggedTunableNumber kDriveMultiplier =
+        new LoggedTunableNumber("Drive multiplier", 0.5);
 
     // Simulation constants
     public static final double kDriveSimGearRatio = kDriveGearRatio;
@@ -121,11 +130,6 @@ public final class Constants {
     // wrong or your modules are ID'd wrong
     public static final boolean kRealReversed = false;
     public static final boolean kSimReversed = false;
-
-    public static final double[] kEncoderOffsets = {-0.198730, -0.305908, -0.274170, 0.256104};
-
-    public static final boolean kDriveInverted = false;
-    public static final boolean kTurnInverted = false;
 
     public static final LoggedTunableNumber kDriveToPointP =
         new LoggedTunableNumber("DriveToPoint P", 3.2);
@@ -148,15 +152,6 @@ public final class Constants {
     public static final LoggedTunableNumber kDriveToPointHeadingD =
         new LoggedTunableNumber("DriveToPoint Heading D", 0.05);
 
-    public static final LoggedTunableNumber kDriveKS =
-        new LoggedTunableNumber("DriveKS", 0.0); // 0.2
-    public static final LoggedTunableNumber kDriveKV =
-        new LoggedTunableNumber("DriveKV", 0.0); // .72
-    public static final LoggedTunableNumber kDriveKP =
-        new LoggedTunableNumber("DriveKP", 0.0); // .5
-    public static final LoggedTunableNumber kTurnKP = new LoggedTunableNumber("TurnKP", 0.0); // 20
-    public static final LoggedTunableNumber kTurnKD = new LoggedTunableNumber("TurnKD", 0.0);
-
     public static final LoggedTunableNumber kDriveToPointMaxVelocity =
         new LoggedTunableNumber("DriveToPoint Max Velocity", 3.0);
     public static final LoggedTunableNumber kDriveToPointMaxAcceleration =
@@ -177,8 +172,16 @@ public final class Constants {
     public static final LoggedTunableNumber kMeshDrivePriority =
         new LoggedTunableNumber("Meshed Drive Priority", 0.3);
 
+    public static final LoggedTunableNumber kDriveP = new LoggedTunableNumber("Drive P", 0.0);
+    public static final LoggedTunableNumber kDriveI = new LoggedTunableNumber("Drive I", 0.0);
+    public static final LoggedTunableNumber kDriveD = new LoggedTunableNumber("Drive D", 0.0);
+
+    public static final LoggedTunableNumber kTurnP = new LoggedTunableNumber("Drive Turn P", 3.0);
+    public static final LoggedTunableNumber kTurnI = new LoggedTunableNumber("Drive Turn I", 0.0);
+    public static final LoggedTunableNumber kTurnD = new LoggedTunableNumber("Drive Turn D", 0.0);
+
     public static final LoggedTunableNumber kAutoscoreDeployDistance =
-        new LoggedTunableNumber("Autoscore Deploy Distance", 5.0);
+        new LoggedTunableNumber("Autoscore Deploy Distance", 42.0);
     public static final LoggedTunableNumber kAutoscoreOuttakeDistance =
         new LoggedTunableNumber("Autoscore Outtake Distance", 1.25);
     public static final LoggedTunableNumber kAutoscoreL1OuttakeDistance =
@@ -187,8 +190,6 @@ public final class Constants {
         new LoggedTunableNumber("Barge Score Throw Distance", 10.0);
     public static final LoggedTunableNumber kLoaderStationTimeout =
         new LoggedTunableNumber("Loader Station Timeout", 0.25);
-    public static final LoggedTunableNumber kAutoAutoscoreTimeout =
-        new LoggedTunableNumber("Auto Autoscore Timeout", 2.0);
 
     // radians per second squared to be considered slipping
     public static final LoggedTunableNumber kSlipThreshold =
@@ -207,11 +208,19 @@ public final class Constants {
     public static final LoggedTunableNumber kIdleVelocity =
         new LoggedTunableNumber("Intake/idleVelocity", 0.0);
     public static final LoggedTunableNumber kIntakeP = new LoggedTunableNumber("Intake P", 1.0);
-    public static final LoggedTunableNumber kIntakeI = new LoggedTunableNumber("Intake I", 1.0);
-    public static final LoggedTunableNumber kIntakeD = new LoggedTunableNumber("Intake D", 1.0);
+    public static final LoggedTunableNumber kIntakeI = new LoggedTunableNumber("Intake I", 0.0);
+    public static final LoggedTunableNumber kIntakeD = new LoggedTunableNumber("Intake D", 0.0);
     public static final LoggedTunableNumber kIntakeKV = new LoggedTunableNumber("Intake kV", 0.12);
-    public static final LoggedTunableNumber kIntakeKS = new LoggedTunableNumber("Intake kV", 1.0);
+    public static final LoggedTunableNumber kIntakeKS = new LoggedTunableNumber("Intake kS", 1.0);
     public static final double kGearRatio = 1.0;
+
+    public static final LoggedTunableNumber kIntakeSimP = new LoggedTunableNumber("Intake P", 1.0);
+    public static final LoggedTunableNumber kIntakeSimI = new LoggedTunableNumber("Intake I", 0.0);
+    public static final LoggedTunableNumber kIntakeSimD = new LoggedTunableNumber("Intake D", 0.0);
+    public static final LoggedTunableNumber kIntakeSimKV =
+        new LoggedTunableNumber("Intake kV", 0.12);
+    public static final LoggedTunableNumber kIntakeSimKS =
+        new LoggedTunableNumber("Intake kS", 1.0);
 
     // sim
     public static final DCMotor kSimGearbox = DCMotor.getKrakenX60(1);
@@ -238,6 +247,19 @@ public final class Constants {
     public static final double kSimMOI = .005;
     public static final double kSimGearingUpper = 84.0 / 10.0;
     public static final double kSimGearingLower = 1.0;
+
+    public static final LoggedTunableNumber kShooterSimP =
+        new LoggedTunableNumber("Shooter P", 1.0);
+    public static final LoggedTunableNumber kShooterSimI =
+        new LoggedTunableNumber("Shooter I", 1.0);
+    public static final LoggedTunableNumber kShooterSimD =
+        new LoggedTunableNumber("Shooter D", 1.0);
+    public static final LoggedTunableNumber kShooterSimKV =
+        new LoggedTunableNumber("Shooter kV", 0.12);
+    public static final LoggedTunableNumber kShooterSimKS =
+        new LoggedTunableNumber("Shooter kS", 1.0);
+
+    // sim
 
     public static final MotorAlignmentValue kFollowerAlignment = MotorAlignmentValue.Aligned;
   }
