@@ -158,6 +158,7 @@ public class ShooterIOKraken implements ShooterIO {
   @Override
   public void setVelocity(double velocity) {
     m_upperMotor.setControl(m_velocityControl.withVelocity(velocity));
+    m_lowerMotor.setControl(m_velocityControl.withVelocity(velocity));
     m_desired = velocity;
   }
 
@@ -174,16 +175,28 @@ public class ShooterIOKraken implements ShooterIO {
         .apply(m_upperConfig.CurrentLimits.withSupplyCurrentLimit(supplyLimit), 0.0);
     m_lowerMotor
         .getConfigurator()
-        .apply(m_upperConfig.CurrentLimits.withSupplyCurrentLimit(supplyLimit), 0.0);
+        .apply(m_lowerConfig.CurrentLimits.withSupplyCurrentLimit(supplyLimit), 0.0);
   }
 
   @Override
-  public void setPIDFF(int slot, double p, double i, double d, double kv, double ks) {
-    var configs = new SlotConfigs().withKP(p).withKI(i).withKD(d).withKV(kv).withKS(ks);
-    configs.SlotNumber = slot;
+  public void setPIDFF(
+      int slot,
+      double p,
+      double i,
+      double d,
+      double upperKv,
+      double upperKs,
+      double lowerKv,
+      double lowerKs) {
+    var upperConfigs =
+        new SlotConfigs().withKP(p).withKI(i).withKD(d).withKV(upperKv).withKS(upperKs);
+    var lowerConfigs =
+        new SlotConfigs().withKP(p).withKI(i).withKD(d).withKV(lowerKv).withKS(lowerKs);
+    upperConfigs.SlotNumber = slot;
+    lowerConfigs.SlotNumber = slot;
 
-    m_upperMotor.getConfigurator().apply(configs, 0.0);
-    m_lowerMotor.getConfigurator().apply(configs, 0.0);
+    m_upperMotor.getConfigurator().apply(upperConfigs, 0.0);
+    m_lowerMotor.getConfigurator().apply(lowerConfigs, 0.0);
   }
 
   @Override

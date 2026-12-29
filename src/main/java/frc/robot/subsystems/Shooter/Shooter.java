@@ -31,16 +31,20 @@ public class Shooter extends SubsystemBase {
           ShooterConstants.kShooterP.get(),
           ShooterConstants.kShooterI.get(),
           ShooterConstants.kShooterD.get(),
-          ShooterConstants.kShooterKV.get(),
-          ShooterConstants.kShooterKS.get());
+          ShooterConstants.kShooterUpperKV.get(),
+          ShooterConstants.kShooterUpperKS.get(),
+          ShooterConstants.kShooterLowerKV.get(),
+          ShooterConstants.kShooterLowerKS.get());
     } else {
       m_io.setPIDFF(
           0,
           ShooterConstants.kShooterSimP.get(),
           ShooterConstants.kShooterSimI.get(),
           ShooterConstants.kShooterSimD.get(),
-          ShooterConstants.kShooterSimKV.get(),
-          ShooterConstants.kShooterSimKS.get());
+          ShooterConstants.kShooterUpperSimKV.get(),
+          ShooterConstants.kShooterUpperSimKS.get(),
+          ShooterConstants.kShooterLowerSimKV.get(),
+          ShooterConstants.kShooterLowerSimKS.get());
     }
   }
 

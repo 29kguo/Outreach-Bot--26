@@ -207,11 +207,11 @@ public final class Constants {
         new LoggedTunableNumber("Intake/intakingVelocity", 12.0);
     public static final LoggedTunableNumber kIdleVelocity =
         new LoggedTunableNumber("Intake/idleVelocity", 0.0);
-    public static final LoggedTunableNumber kIntakeP = new LoggedTunableNumber("Intake P", 1.0);
+    public static final LoggedTunableNumber kIntakeP = new LoggedTunableNumber("Intake P", 0.2);
     public static final LoggedTunableNumber kIntakeI = new LoggedTunableNumber("Intake I", 0.0);
     public static final LoggedTunableNumber kIntakeD = new LoggedTunableNumber("Intake D", 0.0);
     public static final LoggedTunableNumber kIntakeKV = new LoggedTunableNumber("Intake kV", 0.12);
-    public static final LoggedTunableNumber kIntakeKS = new LoggedTunableNumber("Intake kS", 1.0);
+    public static final LoggedTunableNumber kIntakeKS = new LoggedTunableNumber("Intake kS", 0.2);
     public static final double kGearRatio = 1.0;
 
     public static final LoggedTunableNumber kIntakeSimP = new LoggedTunableNumber("Intake P", 1.0);
@@ -230,17 +230,22 @@ public final class Constants {
 
   public static final class ShooterConstants {
     public static final double kGearRatioUpper = 84.0 / 10.0;
-    public static final double kGearRatioLower = 1.0;
+    public static final double kGearRatioLower = 1.0 / 2.0;
     public static final LoggedTunableNumber kIdleVelocity =
         new LoggedTunableNumber("ShooterIdleVelocity", 0);
     public static final LoggedTunableNumber kShootingVelocity =
         new LoggedTunableNumber("ShootingVelocity", -3);
-    public static final LoggedTunableNumber kShooterP = new LoggedTunableNumber("Shooter P", 1.0);
+    public static final LoggedTunableNumber kShooterP = new LoggedTunableNumber("Shooter P", 0.2);
     public static final LoggedTunableNumber kShooterI = new LoggedTunableNumber("Shooter I", 0.0);
     public static final LoggedTunableNumber kShooterD = new LoggedTunableNumber("Shooter D", 0.0);
-    public static final LoggedTunableNumber kShooterKV =
-        new LoggedTunableNumber("Shooter kV", 0.12);
-    public static final LoggedTunableNumber kShooterKS = new LoggedTunableNumber("Shooter kS", 1.0);
+    public static final LoggedTunableNumber kShooterUpperKV =
+        new LoggedTunableNumber("Upper Shooter kV", 0.12);
+    public static final LoggedTunableNumber kShooterUpperKS =
+        new LoggedTunableNumber("Upper Shooter kS", .2);
+    public static final LoggedTunableNumber kShooterLowerKV =
+        new LoggedTunableNumber("Lower Shooter kV", 0.12);
+    public static final LoggedTunableNumber kShooterLowerKS =
+        new LoggedTunableNumber("Lower Shooter kS", 0.2);
 
     // sim
     public static final DCMotor kSimGearbox = DCMotor.getKrakenX60(1);
@@ -253,10 +258,14 @@ public final class Constants {
     public static final LoggedTunableNumber kShooterSimI =
         new LoggedTunableNumber("Shooter I", 0.0);
     public static final LoggedTunableNumber kShooterSimD = new LoggedTunableNumber("Shooter D", .0);
-    public static final LoggedTunableNumber kShooterSimKV =
-        new LoggedTunableNumber("Shooter kV", 0.12);
-    public static final LoggedTunableNumber kShooterSimKS =
-        new LoggedTunableNumber("Shooter kS", 1.0);
+    public static final LoggedTunableNumber kShooterUpperSimKV =
+        new LoggedTunableNumber("Upper Shooter kV", 0.12);
+    public static final LoggedTunableNumber kShooterUpperSimKS =
+        new LoggedTunableNumber("Upper Shooter kS", 1.0);
+    public static final LoggedTunableNumber kShooterLowerSimKV =
+        new LoggedTunableNumber("Lower Shooter kV", 0.12);
+    public static final LoggedTunableNumber kShooterLowerSimKS =
+        new LoggedTunableNumber("Lower Shooter kS", 1.0);
 
     // sim
 
@@ -349,11 +358,11 @@ public final class Constants {
     public static final double kTurnDefaultStatorCurrentLimit = 120.0;
 
     // Intake
-    public static final double kIntakeDefaultSupplyLimit = 30.0;
+    public static final double kIntakeDefaultSupplyLimit = 20.0;
     public static final double kIntakeDefaultStatorLimit = 120.0;
 
     // Shooter
-    public static final double kShooterDefaultSupplyLimit = 30.0;
+    public static final double kShooterDefaultSupplyLimit = 20.0;
     public static final double kShooterDefaultStatorLimit = 120.0;
   }
 

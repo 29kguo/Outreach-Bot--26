@@ -9,7 +9,8 @@ public class ShooterIOSim implements ShooterIO {
   private DCMotorSim m_upperSim;
   private DCMotorSim m_lowerSim;
   private PIDController m_controller = new PIDController(0.0, 0.0, 0.0);
-  private double m_kv = 0.0;
+  private double m_upperKv = 0.0;
+  private double m_lowerKv = 0.0;
 
   public ShooterIOSim() {
 
@@ -32,10 +33,10 @@ public class ShooterIOSim implements ShooterIO {
   public void updateInputs(ShooterInputs inputs) {
     var upperVolts =
         m_controller.calculate(m_upperSim.getAngularVelocityRPM() / 60)
-            + m_kv * m_controller.getSetpoint();
+            + m_upperKv * m_controller.getSetpoint();
     var lowerVolts =
         m_controller.calculate(m_lowerSim.getAngularVelocityRPM() / 60)
-            + m_kv * m_controller.getSetpoint();
+            + m_lowerKv * m_controller.getSetpoint();
 
     m_upperSim.setInputVoltage(upperVolts);
     m_lowerSim.setInputVoltage(lowerVolts);
@@ -71,9 +72,18 @@ public class ShooterIOSim implements ShooterIO {
   public void setCurrentLimits(double supplyLimit) {}
 
   @Override
-  public void setPIDFF(int slot, double p, double i, double d, double kv, double ks) {
+  public void setPIDFF(
+      int slot,
+      double p,
+      double i,
+      double d,
+      double upperKv,
+      double upperKs,
+      double lowerKv,
+      double lowerKs) {
     m_controller.setPID(p, i, d);
-    m_kv = kv;
+    m_upperKv = upperKv;
+    m_lowerKv = lowerKv;
   }
 
   @Override
