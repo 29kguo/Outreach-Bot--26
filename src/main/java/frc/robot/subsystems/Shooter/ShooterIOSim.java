@@ -6,53 +6,53 @@ import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import frc.robot.Constants.ShooterConstants;
 
 public class ShooterIOSim implements ShooterIO {
-  private DCMotorSim m_simUpper;
-  private DCMotorSim m_simLower;
+  private DCMotorSim m_upperSim;
+  private DCMotorSim m_lowerSim;
   private PIDController m_controller = new PIDController(0.0, 0.0, 0.0);
   private double m_kv = 0.0;
 
   public ShooterIOSim() {
 
-    var plantUpper =
+    var upperPlant =
         LinearSystemId.createDCMotorSystem(
             ShooterConstants.kSimGearbox,
             ShooterConstants.kSimMOI,
             ShooterConstants.kSimGearingUpper);
-    m_simUpper = new DCMotorSim(plantUpper, ShooterConstants.kSimGearbox);
+    m_upperSim = new DCMotorSim(upperPlant, ShooterConstants.kSimGearbox);
 
-    var plantLower =
+    var lowerPlant =
         LinearSystemId.createDCMotorSystem(
             ShooterConstants.kSimGearbox,
             ShooterConstants.kSimMOI,
             ShooterConstants.kGearRatioLower);
-    m_simLower = new DCMotorSim(plantLower, ShooterConstants.kSimGearbox);
+    m_lowerSim = new DCMotorSim(lowerPlant, ShooterConstants.kSimGearbox);
   }
 
   @Override
   public void updateInputs(ShooterInputs inputs) {
-    var voltsUpper =
-        m_controller.calculate(m_simUpper.getAngularVelocityRPM() / 60)
+    var upperVolts =
+        m_controller.calculate(m_upperSim.getAngularVelocityRPM() / 60)
             + m_kv * m_controller.getSetpoint();
-    var voltsLower =
-        m_controller.calculate(m_simLower.getAngularVelocityRPM() / 60)
+    var loweVolts =
+        m_controller.calculate(m_lowerSim.getAngularVelocityRPM() / 60)
             + m_kv * m_controller.getSetpoint();
 
-    m_simUpper.setInputVoltage(voltsUpper);
-    m_simLower.setInputVoltage(voltsLower);
+    m_upperSim.setInputVoltage(upperVolts);
+    m_lowerSim.setInputVoltage(loweVolts);
 
-    m_simUpper.update(0.02);
-    m_simLower.update(0.02);
+    m_upperSim.update(0.02);
+    m_lowerSim.update(0.02);
 
-    inputs.rightVelocityRPS = m_simUpper.getAngularVelocityRPM() / 60;
+    inputs.rightVelocityRPS = m_upperSim.getAngularVelocityRPM() / 60;
     inputs.rightDesired = m_controller.getSetpoint();
-    inputs.rightSupplyCurrent = m_simUpper.getCurrentDrawAmps();
-    inputs.rightVoltage = voltsUpper;
+    inputs.rightSupplyCurrent = m_upperSim.getCurrentDrawAmps();
+    inputs.rightVoltage = upperVolts;
     inputs.rightConnected = true;
 
-    inputs.leftVelocityRPS = m_simLower.getAngularVelocityRPM() / 60;
+    inputs.leftVelocityRPS = m_lowerSim.getAngularVelocityRPM() / 60;
     inputs.leftDesired = m_controller.getSetpoint();
-    inputs.leftSupplyCurrent = m_simUpper.getCurrentDrawAmps();
-    inputs.leftVoltage = voltsLower;
+    inputs.leftSupplyCurrent = m_upperSim.getCurrentDrawAmps();
+    inputs.leftVoltage = loweVolts;
     inputs.leftConnected = true;
   }
 

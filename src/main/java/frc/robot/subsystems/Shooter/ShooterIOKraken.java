@@ -28,8 +28,8 @@ import frc.robot.Constants.ShooterConstants;
 public class ShooterIOKraken implements ShooterIO {
   private TalonFX m_upperMotor;
   private TalonFX m_lowerMotor;
-  private TalonFXConfiguration m_configUpper;
-  private TalonFXConfiguration m_configLower;
+  private TalonFXConfiguration m_upperConfig;
+  private TalonFXConfiguration m_lowerConfig;
 
   private VelocityVoltage m_velocityControl = new VelocityVoltage(0).withEnableFOC(true);
 
@@ -63,36 +63,36 @@ public class ShooterIOKraken implements ShooterIO {
 
     var motorOutput = new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake);
 
-    var feedbackUpper =
+    var upperFeedback =
         new FeedbackConfigs().withSensorToMechanismRatio(ShooterConstants.kGearRatioUpper);
 
-    var feedbackLower =
+    var lowerFeedback =
         new FeedbackConfigs().withSensorToMechanismRatio(ShooterConstants.kGearRatioLower);
 
-    m_configUpper =
+    m_upperConfig =
         new TalonFXConfiguration()
             .withCurrentLimits(currentLimits)
             .withMotorOutput(motorOutput)
-            .withFeedback(feedbackUpper);
-    m_configLower =
+            .withFeedback(upperFeedback);
+    m_lowerConfig =
         new TalonFXConfiguration()
             .withCurrentLimits(currentLimits)
             .withMotorOutput(motorOutput)
-            .withFeedback(feedbackLower);
+            .withFeedback(lowerFeedback);
 
-    StatusCode applied = m_upperMotor.getConfigurator().apply(m_configUpper);
+    StatusCode applied = m_upperMotor.getConfigurator().apply(m_upperConfig);
     int i = 0;
 
     while (!applied.isOK() && i < 10) {
-      applied = m_upperMotor.getConfigurator().apply(m_configUpper);
+      applied = m_upperMotor.getConfigurator().apply(m_upperConfig);
       i++;
     }
 
-    applied = m_lowerMotor.getConfigurator().apply(m_configLower);
+    applied = m_lowerMotor.getConfigurator().apply(m_lowerConfig);
     i = 0;
 
     while (!applied.isOK() && i < 10) {
-      applied = m_lowerMotor.getConfigurator().apply(m_configLower);
+      applied = m_lowerMotor.getConfigurator().apply(m_lowerConfig);
       i++;
     }
 
@@ -165,10 +165,10 @@ public class ShooterIOKraken implements ShooterIO {
   public void setCurrentLimits(double supplyLimit) {
     m_upperMotor
         .getConfigurator()
-        .apply(m_configUpper.CurrentLimits.withSupplyCurrentLimit(supplyLimit), 0.0);
+        .apply(m_upperConfig.CurrentLimits.withSupplyCurrentLimit(supplyLimit), 0.0);
     m_lowerMotor
         .getConfigurator()
-        .apply(m_configUpper.CurrentLimits.withSupplyCurrentLimit(supplyLimit), 0.0);
+        .apply(m_upperConfig.CurrentLimits.withSupplyCurrentLimit(supplyLimit), 0.0);
   }
 
   @Override
