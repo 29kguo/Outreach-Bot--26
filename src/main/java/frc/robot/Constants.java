@@ -204,7 +204,7 @@ public final class Constants {
 
   public static final class IntakeConstants {
     public static final LoggedTunableNumber kIntakingVelocity =
-        new LoggedTunableNumber("Intake/intakingVelocity", 12.0);
+        new LoggedTunableNumber("Intake/intakingVelocity", -20.0);
     public static final LoggedTunableNumber kIdleVelocity =
         new LoggedTunableNumber("Intake/idleVelocity", 0.0);
     public static final LoggedTunableNumber kIntakeP = new LoggedTunableNumber("Intake P", 0.2);
@@ -234,7 +234,7 @@ public final class Constants {
     public static final LoggedTunableNumber kIdleVelocity =
         new LoggedTunableNumber("ShooterIdleVelocity", 0);
     public static final LoggedTunableNumber kShootingVelocity =
-        new LoggedTunableNumber("ShootingVelocity", -3);
+        new LoggedTunableNumber("ShootingVelocity", 20.0);
     public static final LoggedTunableNumber kShooterP = new LoggedTunableNumber("Shooter P", 0.2);
     public static final LoggedTunableNumber kShooterI = new LoggedTunableNumber("Shooter I", 0.0);
     public static final LoggedTunableNumber kShooterD = new LoggedTunableNumber("Shooter D", 0.0);
