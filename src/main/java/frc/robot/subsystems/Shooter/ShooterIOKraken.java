@@ -9,6 +9,7 @@ import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.SlotConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -18,15 +19,18 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.ConnectedMotorValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.Constants.CurrentLimitConstants;
+import frc.robot.Constants.ShooterConstants;
 
 public class ShooterIOKraken implements ShooterIO {
-  private TalonFX m_feeder1motor;
-  private TalonFX m_feeder2motor;
-  private TalonFXConfiguration m_config;
+  private TalonFX m_upperMotor;
+  private TalonFX m_lowerMotor;
+  private TalonFXConfiguration m_configUpper;
+  private TalonFXConfiguration m_configLower;
 
   private VelocityVoltage m_velocityControl = new VelocityVoltage(0).withEnableFOC(true);
 
@@ -47,9 +51,9 @@ public class ShooterIOKraken implements ShooterIO {
 
   private double m_desired = 0.0;
 
-  public ShooterIOKraken(int Port1, int Port2, MotorAlignmentValue alignment, CANBus bus) {
-    m_feeder1motor = new TalonFX(Port1, bus);
-    m_feeder2motor = new TalonFX(Port2, bus);
+  public ShooterIOKraken(int Port1, int Port2, CANBus bus) {
+    m_upperMotor = new TalonFX(Port1, bus);
+    m_lowerMotor = new TalonFX(Port2, bus);
 
     var currentLimits =
         new CurrentLimitsConfigs()
@@ -58,43 +62,51 @@ public class ShooterIOKraken implements ShooterIO {
             .withStatorCurrentLimitEnable(true)
             .withStatorCurrentLimit(CurrentLimitConstants.kShooterDefaultStatorLimit);
 
-    var motorOutput = new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Coast);
+    var motorOutput = new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake);
 
-    m_config =
-        new TalonFXConfiguration().withCurrentLimits(currentLimits).withMotorOutput(motorOutput);
+    var feedbackUpper =
+        new FeedbackConfigs().withSensorToMechanismRatio(ShooterConstants.kGearRatioUpper);
 
-    StatusCode applied = m_feeder1motor.getConfigurator().apply(m_config);
+    var feedbackLower =
+        new FeedbackConfigs().withSensorToMechanismRatio(ShooterConstants.kGearRatioLower);
+
+    m_configUpper =
+        new TalonFXConfiguration().withCurrentLimits(currentLimits).withMotorOutput(motorOutput).withFeedback(feedbackUpper);
+    m_configLower =
+      new TalonFXConfiguration().withCurrentLimits(currentLimits).withMotorOutput(motorOutput).withFeedback(feedbackLower);
+
+    StatusCode applied = m_upperMotor.getConfigurator().apply(m_configUpper);
     int i = 0;
 
     while (!applied.isOK() && i < 10) {
-      applied = m_feeder1motor.getConfigurator().apply(m_config);
+      applied = m_upperMotor.getConfigurator().apply(m_configUpper);
       i++;
     }
 
-    applied = m_feeder2motor.getConfigurator().apply(m_config);
+    applied = m_lowerMotor.getConfigurator().apply(m_configLower);
     i = 0;
 
     while (!applied.isOK() && i < 10) {
-      applied = m_feeder2motor.getConfigurator().apply(m_config);
+      applied = m_lowerMotor.getConfigurator().apply(m_configLower);
       i++;
     }
 
-    m_feeder2motor.setControl(new Follower(Port1, MotorAlignmentValue.Aligned));
+    m_lowerMotor.setControl(new Follower(Port1, MotorAlignmentValue.Aligned));
 
-    m_leftConnected = m_feeder1motor.getConnectedMotor();
-    m_rightConnected = m_feeder2motor.getConnectedMotor();
+    m_leftConnected = m_upperMotor.getConnectedMotor();
+    m_rightConnected = m_lowerMotor.getConnectedMotor();
 
-    m_leftVoltage = m_feeder1motor.getMotorVoltage();
-    m_rightVoltage = m_feeder2motor.getMotorVoltage();
+    m_leftVoltage = m_upperMotor.getMotorVoltage();
+    m_rightVoltage = m_lowerMotor.getMotorVoltage();
 
-    m_leftVelocity = m_feeder1motor.getVelocity();
-    m_rightVelocity = m_feeder2motor.getVelocity();
+    m_leftVelocity = m_upperMotor.getVelocity();
+    m_rightVelocity = m_lowerMotor.getVelocity();
 
-    m_leftSupplyCurrent = m_feeder1motor.getSupplyCurrent();
-    m_rightSupplyCurrent = m_feeder2motor.getSupplyCurrent();
+    m_leftSupplyCurrent = m_upperMotor.getSupplyCurrent();
+    m_rightSupplyCurrent = m_lowerMotor.getSupplyCurrent();
 
-    m_leftStatorCurrent = m_feeder1motor.getStatorCurrent();
-    m_rightStatorCurrent = m_feeder2motor.getStatorCurrent();
+    m_leftStatorCurrent = m_upperMotor.getStatorCurrent();
+    m_rightStatorCurrent = m_lowerMotor.getStatorCurrent();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50,
@@ -140,26 +152,33 @@ public class ShooterIOKraken implements ShooterIO {
 
   @Override
   public void setVelocity(double velocity) {
-    m_feeder1motor.setControl(m_velocityControl.withVelocity(velocity));
+    m_upperMotor.setControl(m_velocityControl.withVelocity(velocity));
     m_desired = velocity;
   }
 
   @Override
   public void setCurrentLimits(double supplyLimit) {
-    m_feeder1motor
+    m_upperMotor
         .getConfigurator()
-        .apply(m_config.CurrentLimits.withSupplyCurrentLimit(supplyLimit), 0.0);
-    m_feeder2motor
+        .apply(m_configUpper.CurrentLimits.withSupplyCurrentLimit(supplyLimit), 0.0);
+    m_lowerMotor
         .getConfigurator()
-        .apply(m_config.CurrentLimits.withSupplyCurrentLimit(supplyLimit), 0.0);
+        .apply(m_configUpper.CurrentLimits.withSupplyCurrentLimit(supplyLimit), 0.0);
   }
 
   @Override
-  public void setPIDFF(int slot, double p, double i, double d, double kv) {
-    var configs = new SlotConfigs().withKP(p).withKI(i).withKD(d).withKV(kv);
+  public void setPIDFF(int slot, double p, double i, double d, double kv, double ks) {
+    var configs = new SlotConfigs().withKP(p).withKI(i).withKD(d).withKV(kv).withKS(ks);
     configs.SlotNumber = slot;
 
-    m_feeder1motor.getConfigurator().apply(configs, 0.0);
-    m_feeder2motor.getConfigurator().apply(configs, 0.0);
+    m_upperMotor.getConfigurator().apply(configs, 0.0);
+    m_lowerMotor.getConfigurator().apply(configs, 0.0);
+
+  
+  }
+
+  @Override
+  public void setSlot(int slot) {
+      slot = 0;
   }
 }

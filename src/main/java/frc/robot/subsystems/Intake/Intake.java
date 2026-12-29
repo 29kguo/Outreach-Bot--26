@@ -29,7 +29,8 @@ public class Intake extends SubsystemBase {
           IntakeConstants.kIntakeP.get(),
           IntakeConstants.kIntakeI.get(),
           IntakeConstants.kIntakeD.get(),
-          IntakeConstants.kIntakeKV.get());
+          IntakeConstants.kIntakeKV.get(),
+          IntakeConstants.kIntakeKS.get());
     }
   }
 
@@ -44,7 +45,7 @@ public class Intake extends SubsystemBase {
   }
 
   public void idlePeriodic() {
-    m_io.setVelocity(IntakeConstants.kIdleVelocity.get());
+    //set to brake
   }
 
   public void spinningPeriodic() {

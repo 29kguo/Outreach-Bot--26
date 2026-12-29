@@ -44,7 +44,6 @@ public class RobotContainer {
                 new ShooterIOKraken(
                     Constants.Ports.kShooter,
                     Constants.Ports.kShooterFollower,
-                    Constants.ShooterConstants.kFollowerAlignment,
                     Constants.Ports.kMainCanivoreName));
         break;
 

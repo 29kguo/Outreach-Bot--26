@@ -210,16 +210,18 @@ public final class Constants {
     public static final LoggedTunableNumber kIntakeI = new LoggedTunableNumber("Intake I", 1.0);
     public static final LoggedTunableNumber kIntakeD = new LoggedTunableNumber("Intake D", 1.0);
     public static final LoggedTunableNumber kIntakeKV = new LoggedTunableNumber("Intake kV", 0.12);
-    public static final double kGearRatio = 16.0 / 32.0;
+    public static final LoggedTunableNumber kIntakeKS = new LoggedTunableNumber("Intake kV", 1.0);
+    public static final double kGearRatio = 1.0;
 
     // sim
     public static final DCMotor kSimGearbox = DCMotor.getKrakenX60(1);
     public static final double kSimMOI = .005;
-    public static final double kSimGearing = 16.0 / 32.0;
+    public static final double kSimGearing = 1.0;
   }
 
   public static final class ShooterConstants {
-    public static final double kGearRatio = 10.0 / 82.0;
+    public static final double kGearRatioUpper = 84.0 / 10.0;
+    public static final double kGearRatioLower = 1.0;
     public static final LoggedTunableNumber kIdleVelocity =
         new LoggedTunableNumber("ShooterIdleVelocity", 0);
     public static final LoggedTunableNumber kShootingVelocity =
@@ -229,10 +231,13 @@ public final class Constants {
     public static final LoggedTunableNumber kShooterD = new LoggedTunableNumber("Shooter D", 1.0);
     public static final LoggedTunableNumber kShooterKV =
         new LoggedTunableNumber("Shooter kV", 0.12);
+    public static final LoggedTunableNumber kShooterKS = new LoggedTunableNumber("Shooter kS", 1.0);
+    
     // sim
     public static final DCMotor kSimGearbox = DCMotor.getKrakenX60(1);
     public static final double kSimMOI = .005;
-    public static final double kSimGearing = 2;
+    public static final double kSimGearingUpper = 84.0 / 10.0;
+    public static final double kSimGearingLower = 1.0;
 
     public static final MotorAlignmentValue kFollowerAlignment = MotorAlignmentValue.Aligned;
   }

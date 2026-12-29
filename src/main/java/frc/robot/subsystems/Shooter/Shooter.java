@@ -31,7 +31,8 @@ public class Shooter extends SubsystemBase {
           ShooterConstants.kShooterP.get(),
           ShooterConstants.kShooterI.get(),
           ShooterConstants.kShooterD.get(),
-          ShooterConstants.kShooterKV.get());
+          ShooterConstants.kShooterKV.get(),
+          ShooterConstants.kShooterKS.get());
     }
   }
 
@@ -45,7 +46,7 @@ public class Shooter extends SubsystemBase {
   }
 
   public void idlePeriodic() {
-    m_io.setVelocity(ShooterConstants.kIdleVelocity.get());
+    //set to brake
   }
 
   public void spinningPeriodic() {

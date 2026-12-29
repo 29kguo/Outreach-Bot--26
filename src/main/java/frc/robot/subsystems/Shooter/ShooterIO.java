@@ -30,5 +30,7 @@ public interface ShooterIO {
 
   public void setCurrentLimits(double supplyLimit);
 
-  public void setPIDFF(int slot, double p, double i, double d, double kv);
+  public void setPIDFF(int slot, double p, double i, double d, double kv, double ks);
+
+  public void setSlot(int slot);
 }

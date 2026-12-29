@@ -9,6 +9,7 @@ import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusCode;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
+import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.SlotConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -20,6 +21,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.Constants.CurrentLimitConstants;
+import frc.robot.Constants.IntakeConstants;
 
 public class IntakeIOKraken implements IntakeIO {
   private TalonFX m_motor;
@@ -27,15 +29,15 @@ public class IntakeIOKraken implements IntakeIO {
 
   private VelocityVoltage m_velocityControl = new VelocityVoltage(0).withEnableFOC(true);
 
-  private StatusSignal<ConnectedMotorValue> m_Connected;
+  private StatusSignal<ConnectedMotorValue> m_connected;
 
-  private StatusSignal<Voltage> m_Voltage;
+  private StatusSignal<Voltage> m_voltage;
 
-  private StatusSignal<AngularVelocity> m_Velocity;
+  private StatusSignal<AngularVelocity> m_velocity;
 
-  private StatusSignal<Current> m_SupplyCurrent;
+  private StatusSignal<Current> m_supplyCurrent;
 
-  private StatusSignal<Current> m_StatorCurrent;
+  private StatusSignal<Current> m_statorCurrent;
 
   private double m_desired = 0.0;
 
@@ -48,10 +50,14 @@ public class IntakeIOKraken implements IntakeIO {
             .withStatorCurrentLimitEnable(true)
             .withStatorCurrentLimit(CurrentLimitConstants.kIntakeDefaultStatorLimit);
 
-    var motorOutput = new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Coast);
+    var motorOutput = new MotorOutputConfigs().withNeutralMode(NeutralModeValue.Brake);
+
+    var feedback =
+        new FeedbackConfigs().withSensorToMechanismRatio(IntakeConstants.kGearRatio);
 
     m_config =
-        new TalonFXConfiguration().withCurrentLimits(currentLimits).withMotorOutput(motorOutput);
+        new TalonFXConfiguration().withCurrentLimits(currentLimits).withMotorOutput(motorOutput).withFeedback(feedback);
+    
 
     StatusCode applied = m_motor.getConfigurator().apply(m_config);
     int i = 0;
@@ -61,29 +67,29 @@ public class IntakeIOKraken implements IntakeIO {
       i++;
     }
 
-    m_Connected = m_motor.getConnectedMotor();
+    m_connected = m_motor.getConnectedMotor();
 
-    m_Voltage = m_motor.getMotorVoltage();
+    m_voltage = m_motor.getMotorVoltage();
 
-    m_Velocity = m_motor.getVelocity();
+    m_velocity = m_motor.getVelocity();
 
-    m_SupplyCurrent = m_motor.getSupplyCurrent();
+    m_supplyCurrent = m_motor.getSupplyCurrent();
 
-    m_StatorCurrent = m_motor.getStatorCurrent();
+    m_statorCurrent = m_motor.getStatorCurrent();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50, m_Connected, m_Voltage, m_Velocity, m_SupplyCurrent, m_StatorCurrent);
+        50, m_connected, m_voltage, m_velocity, m_supplyCurrent, m_statorCurrent);
   }
 
   @Override
   public void updateInputs(IntakeInputs inputs) {
     BaseStatusSignal.refreshAll(
-        m_Voltage, m_Velocity, m_Connected, m_SupplyCurrent, m_StatorCurrent);
-    inputs.connected = m_Connected.getValue() != ConnectedMotorValue.Unknown;
-    inputs.voltage = m_Voltage.getValue().in(Volts);
-    inputs.velocityRPS = m_Velocity.getValue().in(RotationsPerSecond);
-    inputs.supplyCurrent = m_SupplyCurrent.getValue().in(Amps);
-    inputs.statorCurrent = m_StatorCurrent.getValue().in(Amps);
+        m_voltage, m_velocity, m_connected, m_supplyCurrent, m_statorCurrent);
+    inputs.connected = m_connected.getValue() != ConnectedMotorValue.Unknown;
+    inputs.voltage = m_voltage.getValue().in(Volts);
+    inputs.velocityRPS = m_velocity.getValue().in(RotationsPerSecond);
+    inputs.supplyCurrent = m_supplyCurrent.getValue().in(Amps);
+    inputs.statorCurrent = m_statorCurrent.getValue().in(Amps);
     inputs.desired = m_desired;
   }
 
@@ -101,10 +107,15 @@ public class IntakeIOKraken implements IntakeIO {
   }
 
   @Override
-  public void setPIDFF(int slot, double p, double i, double d, double kv) {
-    var configs = new SlotConfigs().withKP(p).withKI(i).withKD(d).withKV(kv);
+  public void setPIDFF(int slot, double p, double i, double d, double kv, double ks) {
+    var configs = new SlotConfigs().withKP(p).withKI(i).withKD(d).withKV(kv).withKS(ks);
     configs.SlotNumber = slot;
 
     m_motor.getConfigurator().apply(configs, 0.0);
+  }
+
+  @Override
+  public void setSlot(int slot) {
+      slot = 0;
   }
 }
