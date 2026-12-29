@@ -33,12 +33,12 @@ public class ShooterIOSim implements ShooterIO {
     var upperVolts =
         m_controller.calculate(m_upperSim.getAngularVelocityRPM() / 60)
             + m_kv * m_controller.getSetpoint();
-    var loweVolts =
+    var lowerVolts =
         m_controller.calculate(m_lowerSim.getAngularVelocityRPM() / 60)
             + m_kv * m_controller.getSetpoint();
 
     m_upperSim.setInputVoltage(upperVolts);
-    m_lowerSim.setInputVoltage(loweVolts);
+    m_lowerSim.setInputVoltage(lowerVolts);
 
     m_upperSim.update(0.02);
     m_lowerSim.update(0.02);
@@ -52,7 +52,7 @@ public class ShooterIOSim implements ShooterIO {
     inputs.leftVelocityRPS = m_lowerSim.getAngularVelocityRPM() / 60;
     inputs.leftDesired = m_controller.getSetpoint();
     inputs.leftSupplyCurrent = m_upperSim.getCurrentDrawAmps();
-    inputs.leftVoltage = loweVolts;
+    inputs.leftVoltage = lowerVolts;
     inputs.leftConnected = true;
   }
 
