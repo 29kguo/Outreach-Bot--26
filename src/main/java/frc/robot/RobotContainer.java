@@ -1,5 +1,11 @@
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.commands.DriveCommands;
 import frc.robot.oi.DriverControls;
 import frc.robot.oi.DriverControlsPS5;
@@ -86,9 +92,12 @@ public class RobotContainer {
     m_drive.setDefaultCommand(
         DriveCommands.joystickDrive(
             m_drive,
-            m_controller::getForward,
-            m_controller::getStrafe,
-            m_controller::getTurn,
+            () -> -0.5 * m_controller.getForward(),
+            () -> -0.5 * m_controller.getStrafe(),
+            () -> -0.5 * m_controller.getTurn(),
+            // m_controller::getForward,
+            // m_controller::getStrafe,
+            // m_controller::getTurn,
             false));
 
     m_controller
@@ -102,6 +111,13 @@ public class RobotContainer {
     m_controller
         .shooter()
         .onFalse(m_shooter.runOnce(() -> m_shooter.updateState(ShooterState.kIdle)));
+    m_controller
+        .zeroHeading()
+        .onTrue(Commands.runOnce(() -> {
+          boolean red = DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red;
+          m_drive.setPose(new Pose2d(m_drive.getPose().getTranslation(),
+          Rotation2d.fromDegrees(red ? 180 : 0)));
+        }).ignoringDisable(true));
   }
 
   private void configureControllers() {
