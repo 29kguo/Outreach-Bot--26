@@ -24,7 +24,7 @@ public class ShooterIOSim implements ShooterIO {
         LinearSystemId.createDCMotorSystem(
             ShooterConstants.kSimGearbox,
             ShooterConstants.kSimMOI,
-            ShooterConstants.kGearRatioLower);
+            ShooterConstants.kSimGearingLower);
     m_lowerSim = new DCMotorSim(lowerPlant, ShooterConstants.kSimGearbox);
   }
 
@@ -59,7 +59,12 @@ public class ShooterIOSim implements ShooterIO {
   @Override
   public void setVelocity(double velocity) {
     m_controller.setSetpoint(velocity);
-    ;
+  }
+
+  @Override
+  public void setVoltage(double volts) {
+    m_controller.setSetpoint(volts);
+    m_controller.setSetpoint(volts);
   }
 
   @Override

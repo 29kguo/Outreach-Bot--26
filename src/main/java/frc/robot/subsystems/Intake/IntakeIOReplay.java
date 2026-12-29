@@ -8,6 +8,9 @@ public class IntakeIOReplay implements IntakeIO {
   public void setVelocity(double velocity) {}
 
   @Override
+  public void setVoltage(double volts) {}
+
+  @Override
   public void setCurrentLimits(double supplyLimit) {}
 
   @Override

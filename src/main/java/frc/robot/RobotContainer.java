@@ -2,7 +2,7 @@ package frc.robot;
 
 import frc.robot.commands.DriveCommands;
 import frc.robot.oi.DriverControls;
-import frc.robot.oi.DriverControlsXbox;
+import frc.robot.oi.DriverControlsPS5;
 import frc.robot.subsystems.Drive.Drive;
 import frc.robot.subsystems.Drive.GyroIOPigeon2;
 import frc.robot.subsystems.Drive.GyroIOReplay;
@@ -105,7 +105,7 @@ public class RobotContainer {
   }
 
   private void configureControllers() {
-    m_controller = new DriverControlsXbox(0);
+    m_controller = new DriverControlsPS5(0);
   }
 
   private void configureCommands() {}

@@ -162,6 +162,12 @@ public class ShooterIOKraken implements ShooterIO {
   }
 
   @Override
+  public void setVoltage(double volts) {
+    m_upperMotor.setVoltage(volts);
+    m_lowerMotor.setVoltage(volts);
+  }
+
+  @Override
   public void setCurrentLimits(double supplyLimit) {
     m_upperMotor
         .getConfigurator()

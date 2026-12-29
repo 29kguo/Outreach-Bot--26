@@ -8,6 +8,9 @@ public class ShooterIOReplay implements ShooterIO {
   public void setVelocity(double velocity) {}
 
   @Override
+  public void setVoltage(double volts) {}
+
+  @Override
   public void setCurrentLimits(double supplyLimit) {}
 
   @Override

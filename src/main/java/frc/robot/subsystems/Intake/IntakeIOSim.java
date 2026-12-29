@@ -40,6 +40,11 @@ public class IntakeIOSim implements IntakeIO {
   }
 
   @Override
+  public void setVoltage(double volts) {
+    m_controller.setSetpoint(volts);
+  }
+
+  @Override
   public void setCurrentLimits(double supplyLimit) {}
 
   @Override

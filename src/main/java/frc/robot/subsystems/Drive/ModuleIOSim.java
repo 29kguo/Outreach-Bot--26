@@ -34,8 +34,7 @@ public class ModuleIOSim implements ModuleIO {
               m_turnMotor, DriveConstants.kTurnSimMOI, DriveConstants.kTurnSimGearRatio),
           m_turnMotor);
 
-  private final Rotation2d m_turnAbsoluteInitPosition =
-      new Rotation2d();
+  private final Rotation2d m_turnAbsoluteInitPosition = new Rotation2d();
   private double m_driveAppliedVolts = 0.0;
   private double m_driveFeedforward = 0.0;
   private double m_turnAppliedVolts = 0.0;

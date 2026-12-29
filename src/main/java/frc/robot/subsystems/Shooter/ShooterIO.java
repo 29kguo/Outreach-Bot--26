@@ -28,6 +28,8 @@ public interface ShooterIO {
 
   public void setVelocity(double velocity);
 
+  public void setVoltage(double volts);
+
   public void setCurrentLimits(double supplyLimit);
 
   public void setPIDFF(int slot, double p, double i, double d, double kv, double ks);

@@ -101,6 +101,11 @@ public class IntakeIOKraken implements IntakeIO {
   }
 
   @Override
+  public void setVoltage(double volts) {
+    m_motor.setVoltage(volts);
+  }
+
+  @Override
   public void setCurrentLimits(double supplyLimit) {
     m_motor
         .getConfigurator()

@@ -54,7 +54,7 @@ public class Shooter extends SubsystemBase {
   }
 
   public void idlePeriodic() {
-    m_io.setVelocity(ShooterConstants.kIdleVelocity.get());
+    m_io.setVoltage(0);
   }
 
   public void spinningPeriodic() {
